@@ -1,0 +1,30 @@
+{
+  "name": "jawata-mart-rebuild",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "prisma generate && next build",
+    "start": "next start -p 3100",
+    "db:push": "prisma db push",
+    "db:seed": "node prisma/seed.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "adm-zip": "^0.5.16",
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^13.2.0",
+    "jose": "^6.0.0",
+    "next": "^15.5.0",
+    "pg": "^8.23.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prisma": "^7.10.1"
+  }
+}

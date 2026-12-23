@@ -1,0 +1,210 @@
+// Phase 1: SQLite locally (driver adapter). Demo: Neon Postgres, production cPanel MySQL.
+// Switch = provider here + adapter in lib/db.js + DATABASE_URL. Portable types only; JSON as String.
+generator client {
+  provider = "prisma-client"
+  output = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminUser {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  name String @default("Admin")
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id String @id
+  name String
+  slug String
+  image String @default("")
+  description String @default("")
+  icon String @default("")
+  isFeatured Boolean @default(false)
+  isActive Boolean @default(true)
+  sortOrder Int @default(0)
+  parentId String?
+  parent Category? @relation("CatTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Category[] @relation("CatTree")
+  products Product[] @relation("PrimaryCategory")
+  productLinks ProductCategory[]
+  @@unique([parentId, slug])
+  @@index([slug])
+}
+
+model Product {
+  id String @id
+  name String
+  slug String @unique
+  sku String? @unique
+  brand String @default("")
+  price Int
+  regularPrice Int @default(0)
+  stock Int @default(0)
+  image String @default("")
+  images String @default("[]")
+  description String @default("")
+  specifications String @default("{}")
+  badge String @default("")
+  rating Float @default(0)
+  reviewCount Int @default(0)
+  isFeatured Boolean @default(false)
+  isBestSeller Boolean @default(false)
+  isNew Boolean @default(false)
+  isActive Boolean @default(true)
+  categoryId String?
+  category Category? @relation("PrimaryCategory", fields: [categoryId], references: [id], onDelete: SetNull)
+  subCategoryId String?
+  variants Variant[]
+  categoryLinks ProductCategory[]
+  groupLinks GroupProduct[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Variant {
+  id String @id
+  productId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name String
+  value String @default("")
+  sku String? @unique
+  price Int
+  regularPrice Int @default(0)
+  stock Int @default(0)
+  image String @default("")
+  images String @default("[]")
+  isActive Boolean @default(true)
+  sortOrder Int @default(0)
+}
+
+model ProductCategory {
+  productId String
+  categoryId String
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([productId, categoryId])
+}
+
+model Group {
+  id String @id
+  name String
+  slug String @unique
+  description String @default("")
+  image String @default("")
+  images String @default("[]")
+  isActive Boolean @default(true)
+  sortOrder Int @default(0)
+  members GroupProduct[]
+}
+
+model GroupProduct {
+  groupId String
+  productId String
+  sortOrder Int @default(0)
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([groupId, productId])
+}
+
+model Customer {
+  id String @id @default(cuid())
+  name String
+  phone String @unique
+  email String @default("")
+  address String @default("")
+  orders Order[]
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id String @id
+  orderNumber String @unique
+  customerId String?
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName String
+  customerPhone String
+  customerEmail String @default("")
+  address String
+  district String @default("")
+  deliveryZone String @default("OUTSIDE_DHAKA")
+  deliveryCharge Int @default(0)
+  subtotal Int
+  discount Int @default(0)
+  total Int
+  couponCode String @default("")
+  paymentMethod String @default("COD")
+  paymentStatus String @default("PENDING_VERIFICATION")
+  status String @default("PENDING")
+  items OrderItem[]
+  payments       Payment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String @default("")
+  variantId String @default("")
+  productName String
+  productImage String @default("")
+  sku String @default("")
+  price Int
+  quantity Int
+  total Int
+}
+
+model Coupon {
+  id String @id @default(cuid())
+  code String @unique
+  type String @default("PERCENT")
+  value Int
+  minSubtotal Int @default(0)
+  maxDiscount Int @default(0)
+  isActive Boolean @default(true)
+  usedCount Int @default(0)
+  expiresAt DateTime?
+}
+
+model Page {
+  slug String @id
+  title String
+  content String
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  key String @id
+  value String
+}
+
+model HeroSlide {
+  id String @id @default(cuid())
+  title String @default("")
+  subtitle String @default("")
+  image String
+  link String @default("")
+  ctaText String @default("")
+  sortOrder Int @default(0)
+  isActive Boolean @default(true)
+}
+
+model Payment {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method       String
+  trxId        String   @default("")
+  senderNumber String   @default("")
+  amount       Int      @default(0)
+  status       String   @default("PENDING")
+  note         String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
