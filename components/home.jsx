@@ -32,7 +32,7 @@ export function FlashSale() {
     <Link href="/products?offer=1" style={{ color: '#fc6e02', fontWeight: 800 }}>VIEW ALL →</Link></div>);
 }
 export function HomeFilter({ products, categories }) {
-  const [cat, setCat] = useState('all'); const [sub, setSub] = useState('');
+  const [cat, setCat] = useState('all'); const [sub, setSub] = useState(''); const [shown, setShown] = useState(12);
   const active = categories.find(c => c.slug === cat);
   const list = useMemo(() => products.filter(p => {
     if (p.stock <= 0) return false;
@@ -42,9 +42,9 @@ export function HomeFilter({ products, categories }) {
   }), [products, cat, sub]);
   return (<>
     <div className="filterbar">
-      <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setSub(''); }}>All Products</button>
+      <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setSub(''); setShown(12); }}>All Products</button>
       {categories.filter(c => c.count > 0).map(c => (
-        <button key={c.id} className={cat === c.slug ? 'on' : ''} onClick={() => { setCat(c.slug); setSub(''); }}>{c.name} ({c.count})</button>))}
+        <button key={c.id} className={cat === c.slug ? 'on' : ''} onClick={() => { setCat(c.slug); setSub(''); setShown(12); }}>{c.name} ({c.count})</button>))}
     </div>
     {active && active.children.filter(s => s.count > 0).length > 0 && (
       <div className="filterbar">
@@ -52,8 +52,10 @@ export function HomeFilter({ products, categories }) {
         {active.children.filter(s => s.count > 0).map(s => (
           <button key={s.id} className={sub === s.slug ? 'on' : ''} onClick={() => setSub(s.slug)}>{s.name} ({s.count})</button>))}
       </div>)}
-    <p style={{ color: '#777', fontSize: 14 }}>Showing {list.length} products</p>
-    <div className="grid">{list.map(p => <ProductCard key={p.id} p={p} />)}</div>
+    <p style={{ color: '#777', fontSize: 14 }}>Showing {Math.min(shown, list.length)} of {list.length} products</p>
+    <div className="grid">{list.slice(0, shown).map(p => <ProductCard key={p.id} p={p} />)}</div>
+    {shown < list.length && <div style={{ textAlign: 'center', marginTop: 20 }}>
+      <button className="btn outline" onClick={() => setShown(s => s + 12)}>Load More Products</button></div>}
     {list.length === 0 && <p style={{ textAlign: 'center', color: '#888', padding: 30 }}>এই ক্যাটাগরিতে এখন কোনো পণ্য নেই।</p>}
   </>);
 }

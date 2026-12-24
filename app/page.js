@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '../lib/db';
 import { getSettings, getCategories, getProducts, getGroups } from '../lib/data';
-import { Hero, FlashSale, HomeFilter, TrustStrip } from '../components/home';
+import { Hero, HomeFilter, TrustStrip } from '../components/home';
 import { ProductCard } from '../components/store';
 import { taka } from '../lib/util';
 import Icon from '../components/icons';
@@ -17,22 +17,18 @@ export default async function Home() {
     getSettings(), getCategories(), getProducts({ take: 100 }), getGroups(),
     prisma.heroSlide.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } })]);
   const inStock = products.filter(p => p.stock > 0);
-  const topSelling = [...inStock].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 10);
-  const offerProducts = inStock.filter(p => p.regularPrice > p.price).slice(0, 10);
+  const topSelling = [...inStock].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 8);
   return (<main className="container">
     <Hero slides={slides} />
-    <TrustStrip />
     <section>
     <div className="sec-head"><h2>Popular Categories</h2><Link href="/products">VIEW ALL →</Link></div>
     <div className="cat-strip">
-      {categories.filter(c => c.count > 0).slice(0, 16).map(c => (
+      {categories.filter(c => c.count > 0).slice(0, 8).map(c => (
         <Link key={c.id} href={`/category/${c.slug}`} className="cat-tile">
           {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <span className="cat-icon">{c.name.charAt(0)}</span>}{c.name}<small>{c.count} products</small>
         </Link>))}
     </div>
     </section>
-    <FlashSale />
-    <div className="grid" style={{ marginTop: 14 }}>{offerProducts.slice(0, 5).map(p => <ProductCard key={p.id} p={p} />)}</div>
     <div className="sec-head"><h2>Top Selling Products</h2><Link href="/products">VIEW ALL →</Link></div>
     <div className="grid">{topSelling.map(p => <ProductCard key={p.id} p={p} />)}</div>
     {groups.length > 0 && <>
@@ -52,6 +48,7 @@ export default async function Home() {
     </div>
     <div className="sec-head"><h2>All Categories &amp; Products</h2><Link href="/products">VIEW ALL →</Link></div>
     <HomeFilter products={products} categories={categories} />
+    <TrustStrip />
     <div className="sec-head"><h2>Delivery Across Bangladesh</h2></div>
     <div className="delivery">
       <div><b>Dhaka City (ঢাকার ভিতরে)</b><div className="amt">{taka(settings.insideDhakaFee)}</div><span>Same Day / Next Day Delivery</span></div>
