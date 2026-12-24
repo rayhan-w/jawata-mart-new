@@ -182,7 +182,7 @@ function Header({ settings, categories }) {
       <Link href="/" className="logo"><img src="/jawata-mart-logo.jpg" alt="Jawata Mart" /></Link>
       <form className="searchbox" onSubmit={(e) => { e.preventDefault(); setSug([]); router.push('/products?search=' + encodeURIComponent(q)); }}>
         <div className="searchrow">
-          <input value={q} onChange={e => onSearch(e.target.value)} placeholder="Search products… e.g. Ear Muff, School Bag" aria-label="Search products" />
+          <input value={q} onChange={e => onSearch(e.target.value)} placeholder="Search for products, categories and more…" aria-label="Search products" />
           <button type="submit"><Icon name="search" size={18} /> Search</button>
         </div>
         {sug.length > 0 && <div className="suggest">{sug.slice(0, 6).map(p => (
