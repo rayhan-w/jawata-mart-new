@@ -49,8 +49,8 @@ export function CartProvider({ settings, categories, children }) {
     {quick && <QuickOrder product={quick} onClose={() => setQuick(null)} />}
     <MobileBar settings={settings} />
     <div className="float-btns">
-      <a href={`https://wa.me/880${settings.phone.slice(1)}`} target="_blank" rel="noreferrer" style={{ background: '#1faa55' }}><WhatsAppIcon /> <span>WhatsApp Order</span></a>
-      <a href={`tel:${settings.phone}`} style={{ background: '#0f3c7d' }}><Icon name="phone" /> <span>Call: {settings.phone}</span></a>
+      <a href={`https://wa.me/880${settings.phone.slice(1)}`} target="_blank" rel="noreferrer" style={{ background: '#1faa55' }}><WhatsAppIcon size={20} /> <span>WhatsApp Order</span></a>
+      <a href={`tel:${settings.phone}`} style={{ background: '#0f3c7d' }}><Icon name="phone" size={19} /> <span>Call: {settings.phone}</span></a>
     </div>
   </CartCtx.Provider>);
 }
@@ -75,7 +75,7 @@ function Header({ settings, categories }) {
       </span>
     </div></div>
     <header className="header"><div className="container header-in">
-      <button type="button" className="menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}>☰</button>
+      <button type="button" className="menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}><Icon name="menu" size={22} /></button>
       <Link href="/" className="logo"><img src="/jawata-mart-logo.jpg" alt="Jawata Mart" /></Link>
       <form className="searchbox" onSubmit={(e) => { e.preventDefault(); setSug([]); router.push('/products?search=' + encodeURIComponent(q)); }}>
         <div className="searchrow">
@@ -87,13 +87,13 @@ function Header({ settings, categories }) {
         </div>}
       </form>
       <div className="head-actions">
-        <Link href="/track-order" className="head-btn"><Icon name="box" /><span className="lbl">Track<small>Order</small></span></Link>
-        <Link href="/wishlist" className="head-btn"><span style={{ fontSize: 19, color: '#e0245e' }}>♥</span><span className="lbl">Wishlist<small>{wishlist.length} items</small></span></Link>
-        <button className="head-btn" onClick={() => setOpen(true)}><Icon name="cart" /><span className="lbl">Cart<small>{taka(subtotal)}</small></span>{count > 0 && <span className="cart-count">{count}</span>}</button>
+        <Link href="/track-order" className="head-btn"><span className="head-ic"><Icon name="box" size={21} /></span><span className="lbl">Track<small>Order</small></span></Link>
+        <Link href="/wishlist" className="head-btn"><span className="head-ic pink"><Icon name="heart" size={21} /></span><span className="lbl">Wishlist<small>{wishlist.length} items</small></span></Link>
+        <button className="head-btn" onClick={() => setOpen(true)}><span className="head-ic"><Icon name="cart" size={21} /></span><span className="lbl">Cart<small>{taka(subtotal)}</small></span>{count > 0 && <span className="cart-count">{count}</span>}</button>
       </div>
     </div>
     <nav className="nav"><div className="container">
-      <Link href="/products" className="allcat">☰ All Categories</Link>
+      <Link href="/products" className="allcat"><Icon name="menu" size={17} /> All Categories</Link>
       {categories.filter(c => c.count > 0).slice(0, 10).map(c => <Link key={c.id} href={`/category/${c.slug}`}>{c.name}</Link>)}
       <Link href="/products?offer=1" style={{ color: '#ffb37a' }}>Offer Zone</Link>
     </div></nav></header>
@@ -143,11 +143,11 @@ function Footer({ settings, categories }) {
 function MobileBar({ settings }) {
   const { count, setOpen } = useCart();
   return (<nav className="mobile-bar">
-    <Link href="/"><Icon name="home" size={21} />Home</Link>
-    <Link href="/products"><Icon name="grid" size={21} />Shop</Link>
-    <button onClick={() => setOpen(true)}><Icon name="cart" size={21} />Cart{count > 0 && <span className="cart-count" style={{ position: 'absolute', top: -4, right: '22%' }}>{count}</span>}</button>
-    <a href={`tel:${settings.phone}`}><Icon name="phone" size={21} />Call</a>
-    <a href={`https://wa.me/880${settings.phone.slice(1)}`} target="_blank" rel="noreferrer"><WhatsAppIcon size={21} />WhatsApp</a>
+    <Link href="/"><Icon name="home" size={22} />Home</Link>
+    <Link href="/products"><Icon name="grid" size={22} />Shop</Link>
+    <button onClick={() => setOpen(true)}><Icon name="cart" size={22} />Cart{count > 0 && <span className="cart-count" style={{ position: 'absolute', top: -4, right: '22%' }}>{count}</span>}</button>
+    <a href={`tel:${settings.phone}`}><Icon name="phone" size={22} />Call</a>
+    <a href={`https://wa.me/880${settings.phone.slice(1)}`} target="_blank" rel="noreferrer"><WhatsAppIcon size={22} />WhatsApp</a>
   </nav>);
 }
 
@@ -210,20 +210,30 @@ export function ProductCard({ p }) {
   const wished = wishlist.some(w => w.id === p.id);
   const off = p.regularPrice > p.price ? Math.round((1 - p.price / p.regularPrice) * 100) : 0;
   const save = p.regularPrice > p.price ? p.regularPrice - p.price : 0;
-  return (<div className="card">
+  const tilt = (e) => {
+    if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+    e.currentTarget.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+  };
+  const untilt = (e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); };
+  return (<div className="card" onMouseMove={tilt} onMouseLeave={untilt}>
     <Link href={`/products/${p.slug}`} className="thumb">
       <img src={p.image} alt="" loading="lazy" />
       {off > 0 && <span className="off-badge">-{off}% OFF</span>}
       {save > 0 && <span className="save-badge">Save {taka(save)}</span>}
       <button type="button" aria-label="Add to wishlist" className={'heart-btn' + (wished ? ' on' : '')}
-        onClick={(e) => { e.preventDefault(); toggleWish(p); }}>{wished ? '♥' : '♡'}</button>
+        onClick={(e) => { e.preventDefault(); toggleWish(p); }}><Icon name="heart" size={17} /></button>
     </Link>
     <div className="body">
       <Link href={`/products/${p.slug}`} className="name">{p.name}</Link>
       {p.reviewCount > 0
-        ? <div className="rating">★ {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
+        ? <div className="rating"><Icon name="star" size={13} /> {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
         : <div className="rating" style={{ color: '#aaa' }}>No reviews yet</div>}
-      <div className={'stockline ' + (p.stock > 0 ? 'in' : 'out')}>{p.stock > 0 ? '● In Stock' : '● Out of Stock'}</div>
+      <div className={'stockline ' + (p.stock > 0 ? 'in' : 'out')}>{p.stock > 0 ? 'In Stock' : 'Out of Stock'}</div>
       <div className="price">{taka(p.price)}{p.regularPrice > p.price && <s>{taka(p.regularPrice)}</s>}</div>
       <div className="actions">
         <button className="btn" disabled={p.stock <= 0} onClick={() => setQuick(p)}><Icon name="bag" size={18} /> Buy Now</button>

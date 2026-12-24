@@ -384,3 +384,199 @@ body{background:#fdf9f0;font-size:14.5px}
 }
 .card .thumb img{height:228px;aspect-ratio:auto}
 @media(max-width:768px){.card .thumb img{height:148px}}
+
+/* ===== Fix2 (24 Dec): smaller banner, clean category cards, consistent icons ===== */
+svg{flex:0 0 auto;display:block}
+.btn svg,.head-btn svg,.nav a svg{flex:0 0 auto}
+.nav a.allcat{display:inline-flex;align-items:center;gap:7px}
+.menu-btn{display:none;align-items:center;justify-content:center}
+.head-ic{width:38px;height:38px;border-radius:50%;background:#fff1e4;color:#fc6e02;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.head-ic.pink{background:#fff0f5;color:#e0245e}
+.head-btn{gap:9px}
+.heart-btn{display:flex;align-items:center;justify-content:center;color:#9aa7b8}
+.heart-btn.on{color:#e0245e}
+.heart-btn.on svg{fill:#e0245e}
+.rating{display:flex;align-items:center;justify-content:center;gap:4px}
+.rating svg{fill:#f59e0b;color:#f59e0b}
+.stockline::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.trust-ic{width:52px;height:52px;border-radius:50%;background:#fff1e4;color:#fc6e02;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.trust div{gap:13px}
+.footer .contact svg{color:#ffb37a;margin-top:2px}
+.admin-side a svg{flex:0 0 auto}
+.float-btns a svg{flex:0 0 auto}
+.mobile-bar a,.mobile-bar button{gap:3px;color:#243447}
+.mobile-bar svg{color:#0f3c7d}
+.mobile-bar a:last-child svg{color:#1faa55}
+
+/* Hero: GB-size banner, not huge */
+.hero{height:350px;margin-top:12px;border-radius:6px}
+.hero img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 42%}
+.hero-cap{padding:30px 18px 14px;gap:10px}
+.hero-cap h2{font-size:21px;line-height:1.25}
+.hero-cap p{font-size:13.5px}
+.hero-cap .btn{padding:9px 16px;font-size:13.5px;border-radius:5px;white-space:nowrap}
+.hero-cap.only-cta{padding:12px 14px}
+.hero-dots{bottom:10px;gap:5px}
+.hero-dots button{width:7px;height:7px}
+
+/* Category strip: uniform white cards, aligned */
+.cat-strip{grid-template-columns:repeat(8,1fr);gap:10px;padding:2px 0}
+.cat-tile{background:#fff;border:1px solid #efe3d0;border-radius:10px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;height:100%;transition:border-color .15s,transform .15s,box-shadow .15s}
+.cat-tile:hover{border-color:#fc6e02;transform:translateY(-2px);box-shadow:0 6px 16px rgba(252,110,2,.12);color:#1a1a1a}
+.cat-tile img,.cat-icon{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #ffe7d2;background:#fff;margin:0 0 9px}
+.cat-icon{font-size:28px}
+.cat-name{display:flex;align-items:flex-start;justify-content:center;text-align:center;font-size:13px;font-weight:700;line-height:1.3;min-height:34px;color:#222}
+.cat-tile small{font-size:11.5px;color:#8a8a8a;font-weight:600;margin-top:3px}
+@media(max-width:1100px){.cat-strip{grid-template-columns:repeat(4,1fr)}.hero{height:300px}}
+@media(max-width:768px){
+ .menu-btn{display:flex;width:40px;height:40px}
+ .head-ic{width:34px;height:34px}
+ .hero{height:172px;margin-top:10px;border-radius:6px}
+ .hero img{object-fit:cover;object-position:center 42%}
+ .hero-cap{padding:20px 10px 9px}
+ .hero-cap h2{font-size:14.5px}
+ .hero-cap .btn{padding:7px 12px;font-size:12.5px}
+ .hero-cap.only-cta{padding:9px 10px}
+ .hero-dots{bottom:7px}
+ .hero-dots button{width:6px;height:6px}
+ .cat-strip{grid-template-columns:repeat(4,1fr);gap:8px}
+ .cat-tile{padding:10px 4px 9px;border-radius:9px}
+ .cat-tile img,.cat-icon{width:54px;height:54px;margin-bottom:7px}
+ .cat-name{font-size:11.5px;min-height:30px}
+ .cat-tile small{font-size:10.5px}
+ .trust-ic{width:44px;height:44px}
+}
+@media(max-width:480px){
+ .hero{height:158px}
+ .trust div{flex-direction:column;text-align:center;gap:7px;padding:13px 8px}
+ .head-ic{width:32px;height:32px}
+}
+.hero-dots{z-index:3}
+.hero-cap{pointer-events:none}
+.hero-cap .btn{pointer-events:auto}
+
+/* Product card light 3D hover (desktop only) */
+@media(hover:hover) and (pointer:fine){
+ .card{--rx:0deg;--ry:0deg;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;transform:perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));will-change:transform}
+ .card:hover{box-shadow:0 14px 30px rgba(15,60,125,.16);border-color:#f5c99b}
+ .card .thumb{overflow:hidden}
+ .card .thumb img{transition:transform .35s ease}
+ .card:hover .thumb img{transform:scale(1.06)}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.card .thumb img{transition:none !important;transform:none !important}
+}
+.hero-cap{padding-bottom:28px}
+.hero-cap.only-cta{padding-bottom:12px}
+.cat-tile small{margin-top:auto;padding-top:4px}
+@media(max-width:768px){
+ .hero{background:#fff}
+ .hero img{object-fit:contain;object-position:center;background:#fff}
+ .hero-cap{padding-bottom:22px}
+ .hero-cap.only-cta{padding-bottom:9px}
+}
+
+/* ===== Density fix (24 Dec): normal shop scale, not zoomed-in ===== */
+body{font-size:14.5px}
+.container{max-width:1200px;padding:0 14px}
+.topbar{font-size:12px}
+.topbar .container{padding-top:5px;padding-bottom:5px}
+.header-in{padding:7px 0;gap:14px}
+.logo{width:148px;height:47px}
+.logo img{width:148px;height:148px;margin-top:-50px}
+.searchrow input{padding:9px 12px;font-size:14px}
+.searchrow button{padding:0 18px;font-size:14px}
+.head-ic{width:34px;height:34px}
+.head-btn{font-size:13px;padding:5px 7px;gap:8px}
+.head-btn small{font-size:10.5px}
+.nav a{padding:9px 13px;font-size:13.5px}
+.hero{height:300px;margin-top:10px}
+.hero-cap h2{font-size:19px}
+.hero-cap p{font-size:13px}
+.sec-head{margin:24px 0 10px}
+.sec-head h2{font-size:21px}
+.sec-head a{font-size:12.5px}
+.cat-strip{gap:9px}
+.cat-tile{padding:11px 5px 10px;border-radius:9px}
+.cat-tile img,.cat-icon{width:64px;height:64px;margin-bottom:7px}
+.cat-name{font-size:12.5px;min-height:31px}
+.cat-tile small{font-size:11px}
+.grid{gap:12px}
+.card .thumb img{height:192px}
+.card .body{padding:9px 10px 11px}
+.card .name{font-size:13.5px;height:36px}
+.rating{font-size:11.5px}
+.stockline{font-size:11px}
+.price{font-size:16.5px}
+.price s{font-size:12.5px}
+.card .actions{gap:6px;padding-top:8px}
+.card .actions .btn{padding:9px 8px;font-size:13.5px;min-height:39px}
+.card .actions .btn.outline{padding:7px 8px;min-height:36px}
+.off-badge,.save-badge{font-size:10.5px;padding:2px 7px}
+.heart-btn{width:32px;height:32px}
+.btn{padding:9px 17px;font-size:14px}
+.filterbar{gap:7px;margin-bottom:12px}
+.filterbar button,.filterbar select{padding:6px 12px;font-size:13px}
+.trust{margin:22px 0 2px}
+.trust div{padding:12px 15px;gap:11px}
+.trust-ic{width:44px;height:44px}
+.trust b{font-size:13.5px}
+.trust span{font-size:12px}
+.group-card img{height:158px}
+.group-card div{padding:10px}
+.group-card b{font-size:14px}
+.promo{padding:20px 24px;margin:22px 0 2px}
+.promo h2{font-size:20px}
+.promo p{font-size:13.5px}
+.delivery div{padding:15px}
+.delivery b{font-size:15px}
+.delivery .amt{font-size:22px}
+.review{padding:14px;font-size:13.5px}
+.footer{margin-top:34px}
+.footer .cols{padding:30px 0 22px;gap:22px}
+.footer h3{font-size:15px;margin-bottom:10px}
+.footer a{font-size:13.5px;padding:3px 0}
+.footer .contact div{font-size:13.5px;padding:4px 0}
+.footer .bottom{font-size:12.5px;padding:12px 0}
+.page-title{font-size:24px;margin:22px 0 5px}
+.pd h1{font-size:24px}
+.pd-main img{height:400px}
+@media(max-width:1100px){.hero{height:260px}}
+@media(max-width:768px){
+ .container{padding:0 10px}
+ .header-in{padding:8px 0;gap:8px}
+ .logo{width:118px;height:40px}
+ .logo img{width:118px;height:118px;margin-top:-39px}
+ .head-ic{width:32px;height:32px}
+ .menu-btn{width:38px;height:38px}
+ .searchrow input{padding:9px 11px;font-size:13.5px}
+ .searchrow button{padding:0 13px;font-size:13px}
+ .nav a{padding:9px 11px;font-size:13px}
+ .hero{height:150px;margin-top:9px}
+ .hero-cap h2{font-size:14px}
+ .sec-head{margin:18px 0 9px}
+ .sec-head h2{font-size:18px}
+ .cat-tile{padding:9px 3px 8px}
+ .cat-tile img,.cat-icon{width:48px;height:48px;margin-bottom:6px}
+ .cat-name{font-size:11px;min-height:27px}
+ .cat-tile small{font-size:10px}
+ .grid{gap:9px}
+ .card .thumb img{height:132px}
+ .card .body{padding:8px 8px 10px}
+ .card .name{font-size:12.5px;height:33px}
+ .price{font-size:15.5px}
+ .card .actions .btn{padding:8px 5px;font-size:13px;min-height:38px}
+ .trust-ic{width:40px;height:40px}
+ .trust b{font-size:13px}
+ .promo{padding:16px}
+ .promo h2{font-size:18px}
+ .group-card img{height:112px}
+ .page-title{font-size:20px}
+ .pd h1{font-size:20px}
+ .mobile-bar a,.mobile-bar button{font-size:11px}
+}
+@media(max-width:480px){
+ .hero{height:142px}
+ .logo{width:104px}
+ .logo img{width:104px;height:104px;margin-top:-34px}
+}

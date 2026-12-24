@@ -63,5 +63,5 @@ export function TrustStrip() {
   const items = [['shield', '100% Authentic', 'Premium quality verified products'], ['truck', 'Fast Home Delivery', 'Dhaka and nationwide delivery'],
     ['cash', 'Cash on Delivery', 'Inspect parcel and pay upon arrival'], ['refresh', 'Easy Return Policy', 'Hassle-free 7-day replacement']];
   return (<div className="trust">{items.map(([icon, h, s]) => (
-    <div key={h}><Icon name={icon} size={34} /><span><b>{h}</b><span>{s}</span></span></div>))}</div>);
+    <div key={h}><span className="trust-ic"><Icon name={icon} size={25} /></span><span><b>{h}</b><span>{s}</span></span></div>))}</div>);
 }

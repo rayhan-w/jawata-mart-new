@@ -25,7 +25,7 @@ export default async function Home() {
     <div className="cat-strip">
       {categories.filter(c => c.count > 0).slice(0, 8).map(c => (
         <Link key={c.id} href={`/category/${c.slug}`} className="cat-tile">
-          {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <span className="cat-icon">{c.name.charAt(0)}</span>}{c.name}<small>{c.count} products</small>
+          {c.image ? <img src={c.image} alt={c.name} loading="lazy" /> : <span className="cat-icon">{c.name.charAt(0)}</span>}<span className="cat-name">{c.name}</span><small>{c.count} products</small>
         </Link>))}
     </div>
     </section>

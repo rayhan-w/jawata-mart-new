@@ -23,6 +23,9 @@ const P = {
   layers: 'M12 3l10 5-10 5L2 8zM2 13l10 5 10-5',
   ticket: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v0a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v0a3 3 0 0 0 0-6z',
   star: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  heart: 'M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z',
+  x: 'M5 5l14 14M19 5L5 19',
 };
 export default function Icon({ name, size = 20 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[name] || P.box} /></svg>);
