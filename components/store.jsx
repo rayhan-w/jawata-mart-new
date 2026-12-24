@@ -328,12 +328,14 @@ export function ProductCard({ p }) {
         onClick={(e) => { e.preventDefault(); toggleWish(p); }}><Icon name="heart" size={17} /></button>
     </Link>
     <div className="body">
-      <Link href={`/products/${p.slug}`} className="name">{p.name}</Link>
-      {p.reviewCount > 0
-        ? <div className="rating"><Icon name="star" size={13} /> {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
-        : <div className="rating" style={{ color: '#aaa' }}>No reviews yet</div>}
-      <div className={'stockline ' + (p.stock > 0 ? 'in' : 'out')}>{p.stock > 0 ? 'In Stock' : 'Out of Stock'}</div>
       <div className="price">{taka(p.price)}{p.regularPrice > p.price && <s>{taka(p.regularPrice)}</s>}</div>
+      <Link href={`/products/${p.slug}`} className="name">{p.name}</Link>
+      <div className="card-meta">
+        {p.reviewCount > 0
+          ? <span className="rating"><Icon name="star" size={12} /> {Number(p.rating).toFixed(1)} <span>({p.reviewCount})</span></span>
+          : <span className="rating" style={{ color: '#aaa' }}>New</span>}
+        <span className={'stockline ' + (p.stock > 0 ? 'in' : 'out')}>{p.stock > 0 ? 'In Stock' : 'Out of Stock'}</span>
+      </div>
       <div className="actions">
         <button className="btn" disabled={p.stock <= 0} onClick={() => setQuick(p)}><Icon name="bag" size={18} /> Buy Now</button>
         <button className="btn outline" disabled={p.stock <= 0} onClick={() => add(p)}><Icon name="cart" size={18} /> Add to Bag</button>

@@ -22,13 +22,13 @@ export function ProductDetail({ p, related }) {
         <div className="thumbs">{gallery.map(g => (
           <button key={g} className={img === g ? 'on' : ''} onClick={() => setImg(g)}><img src={g} alt="" /></button>))}</div>
       </div>
-      <div>
+      <div className="pd-info">
         <h1>{p.name}</h1>
         {p.reviewCount > 0
           ? <div className="rating" style={{ fontSize: 14, justifyContent: 'flex-start' }}><Icon name="star" size={14} /> {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
           : <div style={{ color: '#999' }}>No reviews yet</div>}
         <p style={{ color: '#666', fontSize: 14 }}>SKU: {variant?.sku || p.sku || '—'}{p.brand && p.brand !== 'Brand' ? ' · Brand: ' + p.brand : ''}</p>
-        <div className="price" style={{ fontSize: 26 }}>{taka(price)}{regular > price && <s>{taka(regular)}</s>}
+        <div className="price pd-price">{taka(price)}{regular > price && <s>{taka(regular)}</s>}
           {regular > price && <span className="save-badge" style={{ position: 'static', marginLeft: 10, verticalAlign: 'middle' }}>Save {taka(regular - price)}</span>}</div>
         <div className={'stockline ' + (stock > 0 ? 'in' : 'out')} style={{ fontSize: 15 }}>{stock > 0 ? `In Stock (${stock} pcs available)` : 'Out of Stock'}</div>
         {p.variants.length > 0 && <><p style={{ fontWeight: 700, marginBottom: 4 }}>Colour / Variant:</p>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '../lib/db';
 import { getSettings, getCategories, getProducts, getGroups } from '../lib/data';
-import { Hero, HomeFilter, TrustStrip } from '../components/home';
+import { Hero, HomeFilter, TrustStrip, FlashSale } from '../components/home';
 import { ProductCard } from '../components/store';
 import { taka } from '../lib/util';
 import Icon from '../components/icons';
@@ -17,7 +17,8 @@ export default async function Home() {
     getSettings(), getCategories(), getProducts({ take: 100 }), getGroups(),
     prisma.heroSlide.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } })]);
   const inStock = products.filter(p => p.stock > 0);
-  const topSelling = [...inStock].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 8);
+  const topSelling = [...inStock].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 10);
+  const flashDeals = [...inStock].filter(p => p.regularPrice > p.price).sort((a,b)=>(1-b.price/b.regularPrice)-(1-a.price/a.regularPrice)).slice(0,10);
   return (<main className="container">
     <Hero slides={slides} />
     <div className="offer-strip">
@@ -35,6 +36,8 @@ export default async function Home() {
         </Link>))}
     </div>
     </section>
+    {flashDeals.length > 0 && <section className="flash-panel"><FlashSale />
+      <div className="flash-row">{flashDeals.map(p => <ProductCard key={p.id} p={p} />)}</div></section>}
     <div className="sec-head"><h2>Top Selling Products</h2><Link href="/products">VIEW ALL →</Link></div>
     <div className="grid">{topSelling.map(p => <ProductCard key={p.id} p={p} />)}</div>
     {groups.length > 0 && <>

@@ -28,11 +28,11 @@ export function FlashSale() {
     };
     tick(); const t = setInterval(tick, 1000); return () => clearInterval(t);
   }, []);
-  return (<div className="flash"><b>Flash Sale — Today's Offers</b><span className="timer">Ends in {left}</span>
+  return (<div className="flash"><span className="flash-title"><Icon name="flame" size={20} /> Flash Deals</span><span className="timer">Ends in {left}</span>
     <Link href="/products?offer=1" style={{ color: '#fc6e02', fontWeight: 800 }}>VIEW ALL →</Link></div>);
 }
 export function HomeFilter({ products, categories }) {
-  const [cat, setCat] = useState('all'); const [sub, setSub] = useState(''); const [shown, setShown] = useState(12);
+  const [cat, setCat] = useState('all'); const [sub, setSub] = useState(''); const [shown, setShown] = useState(15);
   const active = categories.find(c => c.slug === cat);
   const list = useMemo(() => products.filter(p => {
     if (p.stock <= 0) return false;
@@ -42,9 +42,9 @@ export function HomeFilter({ products, categories }) {
   }), [products, cat, sub]);
   return (<>
     <div className="filterbar">
-      <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setSub(''); setShown(12); }}>All Products</button>
+      <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setSub(''); setShown(15); }}>All Products</button>
       {categories.filter(c => c.count > 0).map(c => (
-        <button key={c.id} className={cat === c.slug ? 'on' : ''} onClick={() => { setCat(c.slug); setSub(''); setShown(12); }}>{c.name} ({c.count})</button>))}
+        <button key={c.id} className={cat === c.slug ? 'on' : ''} onClick={() => { setCat(c.slug); setSub(''); setShown(15); }}>{c.name} ({c.count})</button>))}
     </div>
     {active && active.children.filter(s => s.count > 0).length > 0 && (
       <div className="filterbar">
@@ -55,7 +55,7 @@ export function HomeFilter({ products, categories }) {
     <p style={{ color: '#777', fontSize: 14 }}>Showing {Math.min(shown, list.length)} of {list.length} products</p>
     <div className="grid">{list.slice(0, shown).map(p => <ProductCard key={p.id} p={p} />)}</div>
     {shown < list.length && <div style={{ textAlign: 'center', marginTop: 20 }}>
-      <button className="btn outline" onClick={() => setShown(s => s + 12)}>Load More Products</button></div>}
+      <button className="btn outline" onClick={() => setShown(s => s + 15)}>Load More Products</button></div>}
     {list.length === 0 && <p style={{ textAlign: 'center', color: '#888', padding: 30 }}>No products in this category yet.</p>}
   </>);
 }
