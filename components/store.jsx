@@ -212,7 +212,7 @@ export function ProductCard({ p }) {
   const save = p.regularPrice > p.price ? p.regularPrice - p.price : 0;
   return (<div className="card">
     <Link href={`/products/${p.slug}`} className="thumb">
-      <img src={p.image} alt={p.name} loading="lazy" />
+      <img src={p.image} alt="" loading="lazy" />
       {off > 0 && <span className="off-badge">-{off}% OFF</span>}
       {save > 0 && <span className="save-badge">Save {taka(save)}</span>}
       <button type="button" aria-label="Add to wishlist" className={'heart-btn' + (wished ? ' on' : '')}
