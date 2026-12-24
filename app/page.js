@@ -21,9 +21,9 @@ export default async function Home() {
   return (<main className="container">
     <Hero slides={slides} />
     <div className="offer-strip">
-      <span><Icon name="cash" size={17} /> ক্যাশ অন ডেলিভারি</span>
-      <span><Icon name="truck" size={17} /> সারা বাংলাদেশে হোম ডেলিভারি</span>
-      <span><Icon name="tag" size={17} /> {taka(settings.freeDeliveryThreshold)}+ অর্ডারে FREE Delivery</span>
+      <span><Icon name="cash" size={17} /> Cash on Delivery</span>
+      <span><Icon name="truck" size={17} /> Home Delivery All Over Bangladesh</span>
+      <span><Icon name="tag" size={17} /> FREE Delivery on {taka(settings.freeDeliveryThreshold)}+ Orders</span>
       <a href={`tel:${settings.phone}`}><Icon name="phone" size={16} /> Hotline: {settings.phone}</a>
     </div>
     <section>
@@ -48,18 +48,18 @@ export default async function Home() {
       </div>
     </>}
     <div className="promo">
-      <div><h2>{taka(settings.freeDeliveryThreshold)}+ অর্ডারে FREE Delivery</h2>
-      <p>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · Hotline: {settings.phone}</p></div>
-      <Link href="/products?offer=1" className="btn">Offer Zone দেখুন →</Link>
+      <div><h2>FREE Delivery on {taka(settings.freeDeliveryThreshold)}+ Orders</h2>
+      <p>Cash on Delivery all over Bangladesh · Hotline: {settings.phone}</p></div>
+      <Link href="/products?offer=1" className="btn">View Offer Zone →</Link>
     </div>
     <div className="sec-head"><h2>All Categories &amp; Products</h2><Link href="/products">VIEW ALL →</Link></div>
     <HomeFilter products={products} categories={categories} />
     <TrustStrip />
     <div className="sec-head"><h2>Delivery Across Bangladesh</h2></div>
     <div className="delivery">
-      <div><b>Dhaka City (ঢাকার ভিতরে)</b><div className="amt">{taka(settings.insideDhakaFee)}</div><span>Same Day / Next Day Delivery</span></div>
-      <div><b>Dhaka Suburbs (ঢাকার আশেপাশে)</b><div className="amt">{taka(settings.suburbsDhakaFee)}</div><span>1–2 Business Days</span></div>
-      <div><b>Outside Dhaka (ঢাকার বাইরে)</b><div className="amt">{taka(settings.outsideDhakaFee)}</div><span>2–3 Business Days · Free over {taka(settings.freeDeliveryThreshold)}</span></div>
+      <div><b>Inside Dhaka</b><div className="amt">{taka(settings.insideDhakaFee)}</div><span>Same Day / Next Day Delivery</span></div>
+      <div><b>Nearby Dhaka</b><div className="amt">{taka(settings.suburbsDhakaFee)}</div><span>1–2 Business Days</span></div>
+      <div><b>Outside Dhaka</b><div className="amt">{taka(settings.outsideDhakaFee)}</div><span>2–3 Business Days · Free over {taka(settings.freeDeliveryThreshold)}</span></div>
     </div>
     <section>
     <div className="sec-head"><h2>Trusted by Bangladeshi Families</h2></div>

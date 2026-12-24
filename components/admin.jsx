@@ -103,7 +103,7 @@ export function PaymentsManager() {
   };
   return (<><h1>Payment Verification</h1>
     <div className="panel"><h3 style={{ marginTop: 0 }}>bKash / Nagad / Bank / Stripe — TrxID Verification Queue</h3>
-      {payments.length === 0 && <p style={{ color: '#777' }}>No prepaid payments yet. Customer bKash/Nagad/Bank এ order করলে এখানে TrxID সহ আসবে।</p>}
+      {payments.length === 0 && <p style={{ color: '#777' }}>No prepaid payments yet. When a customer orders via bKash/Nagad/Bank, it will appear here with the TrxID.</p>}
       <table className="tbl"><thead><tr><th>Order</th><th>Method</th><th>TrxID</th><th>Sender Number</th><th>Amount</th><th>Status</th><th>Internal Note</th><th>Action</th></tr></thead>
       <tbody>{payments.map(p => <tr key={p.id}>
         <td><Link href={`/admin/orders/${p.order.id}`} style={{ color: '#fc6e02', fontWeight: 800 }}>{p.order.orderNumber}</Link><br /><small>{p.order.customerName} · {p.order.customerPhone}</small></td>
@@ -174,8 +174,8 @@ export function ProductsManager() {
   };
   const stockAction = async (p, mode) => { await api(`/api/admin/products/${p.id}/stock`, { method: 'PATCH', body: JSON.stringify({ mode, delta: 50 }) }); load(); };
   const doMerge = async () => {
-    if (mergeSel.length < 2) { alert('Merge করতে অন্তত 2টি product select করুন (প্রথমটি থাকবে)'); return; }
-    if (!confirm(`${mergeSel.length}টি product merge হবে। প্রথম product টি থাকবে, বাকিগুলো variant হয়ে যাবে।`)) return;
+    if (mergeSel.length < 2) { alert('Select at least 2 products to merge (the first one will be kept)'); return; }
+    if (!confirm(`${mergeSel.length} products will be merged. The first product will be kept, the rest will become variants.`)) return;
     await api('/api/admin/products/merge', { method: 'POST', body: JSON.stringify({ keepId: mergeSel[0], mergeIds: mergeSel.slice(1) }) });
     setMergeSel([]); load();
   };
@@ -233,7 +233,7 @@ export function ProductsManager() {
       </div>
       <label className="field" style={{ display: 'flex', gap: 9, alignItems: 'center' }}>
         <input type="checkbox" checked={editing.isActive !== false} style={{ width: 'auto' }}
-          onChange={e => setEditing({ ...editing, isActive: e.target.checked })} /> Active (store এ দেখাবে)</label>
+          onChange={e => setEditing({ ...editing, isActive: e.target.checked })} /> Active (visible in store)</label>
       {err && <p className="err full">{err}</p>}
       <div className="full" style={{ display: 'flex', gap: 10 }}>
         <button className="btn">Save Product</button>
@@ -283,7 +283,7 @@ export function CategoriesManager() {
       <h3 className="full" style={{ marginTop: 0 }}>{editing.id ? 'Edit' : 'Add'} {editing.parentId ? 'Subcategory' : 'Category'}</h3>
       <div className="field"><label>Name *</label><input value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} required /></div>
       <div className="field"><label>Slug</label><input value={editing.slug || ''} onChange={e => setEditing({ ...editing, slug: e.target.value })} /></div>
-      <div className="field"><label>Parent Category (subcategory হলে)</label>
+      <div className="field"><label>Parent Category (for subcategory)</label>
         <select value={editing.parentId || ''} onChange={e => setEditing({ ...editing, parentId: e.target.value })}>
           <option value="">— Top-level Category —</option>{parents.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
       <div className="field"><label>Sort Order</label><input type="number" value={editing.sortOrder || 0}
@@ -431,7 +431,7 @@ export function PagesManager() {
 export function BackupManager() {
   const [msg, setMsg] = useState('');
   const restore = async (file) => {
-    if (!confirm('Restore করলে বর্তমান সব data backup file এর data দিয়ে replace হবে। নিশ্চিত?')) return;
+    if (!confirm('Restoring will replace all current data with the backup file data. Are you sure?')) return;
     try {
       const data = JSON.parse(await file.text());
       const d = await api('/api/admin/backup', { method: 'POST', body: JSON.stringify(data) });
@@ -441,12 +441,12 @@ export function BackupManager() {
   return (<><h1>Backup &amp; Restore</h1>
     <div className="panel">
       <h3 style={{ marginTop: 0 }}>Full Store Backup</h3>
-      <p style={{ color: '#666' }}>Products, variants, categories, groups, orders, customers, coupons, pages, settings, hero slides — সব এক JSON file এ।</p>
+      <p style={{ color: '#666' }}>Products, variants, categories, groups, orders, customers, coupons, pages, settings, hero slides — all in one JSON file.</p>
       <a className="btn" href="/api/admin/backup"><Icon name="save" /> Download Backup JSON</a>
     </div>
     <div className="panel">
       <h3 style={{ marginTop: 0 }}>Restore from Backup</h3>
-      <p style={{ color: '#b91c1c', fontWeight: 600 }}>সতর্কতা: restore করলে বর্তমান data মুছে backup এর data বসবে। আগে বর্তমান backup download করে রাখুন।</p>
+      <p style={{ color: '#b91c1c', fontWeight: 600 }}>Warning: restoring will erase current data and load the backup. Download a current backup first.</p>
       <label className="btn outline" style={{ cursor: 'pointer' }}>Upload Backup JSON
         <input type="file" accept="application/json" hidden onChange={e => e.target.files[0] && restore(e.target.files[0])} /></label>
       {msg && <p style={{ fontWeight: 700 }}>{msg}</p>}
@@ -481,11 +481,11 @@ export function SettingsManager() {
         <textarea rows={3} value={s.aboutStory || ''} onChange={e => setS({ ...s, aboutStory: e.target.value })} /></div>
       <div className="field full"><label>Owner Bio</label>
         <textarea rows={2} value={s.ownerBio || ''} onChange={e => setS({ ...s, ownerBio: e.target.value })} /></div>
-      <Toggle k="trackingEnabled" label="Tracking Enabled (Pixel/CAPI/GA4 — demo তে OFF রাখুন)" />
+      <Toggle k="trackingEnabled" label="Tracking Enabled (Pixel/CAPI/GA4 — keep OFF in demo)" />
       <Toggle k="enableMetaPixel" label="Meta Pixel Enabled" />
       <Toggle k="enableMetaCapi" label="Meta CAPI Enabled" />
       <Toggle k="enableGTM" label="GTM Enabled" />
-      <Toggle k="stripeEnabled" label="Stripe Enabled (demo তে OFF)" />
+      <Toggle k="stripeEnabled" label="Stripe Enabled (OFF in demo)" />
       {msg && <p className="full" style={{ color: '#166534', fontWeight: 700 }}>{msg}</p>}
       <div className="full"><button className="btn">Save Settings</button></div>
     </form></>);

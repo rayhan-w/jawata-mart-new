@@ -28,7 +28,7 @@ export function FlashSale() {
     };
     tick(); const t = setInterval(tick, 1000); return () => clearInterval(t);
   }, []);
-  return (<div className="flash"><b>Flash Sale — আজকের অফার</b><span className="timer">Ends in {left}</span>
+  return (<div className="flash"><b>Flash Sale — Today's Offers</b><span className="timer">Ends in {left}</span>
     <Link href="/products?offer=1" style={{ color: '#fc6e02', fontWeight: 800 }}>VIEW ALL →</Link></div>);
 }
 export function HomeFilter({ products, categories }) {
@@ -56,7 +56,7 @@ export function HomeFilter({ products, categories }) {
     <div className="grid">{list.slice(0, shown).map(p => <ProductCard key={p.id} p={p} />)}</div>
     {shown < list.length && <div style={{ textAlign: 'center', marginTop: 20 }}>
       <button className="btn outline" onClick={() => setShown(s => s + 12)}>Load More Products</button></div>}
-    {list.length === 0 && <p style={{ textAlign: 'center', color: '#888', padding: 30 }}>এই ক্যাটাগরিতে এখন কোনো পণ্য নেই।</p>}
+    {list.length === 0 && <p style={{ textAlign: 'center', color: '#888', padding: 30 }}>No products in this category yet.</p>}
   </>);
 }
 export function TrustStrip() {

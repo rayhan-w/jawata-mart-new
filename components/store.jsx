@@ -55,6 +55,109 @@ export function CartProvider({ settings, categories, children }) {
   </CartCtx.Provider>);
 }
 
+function NavSlider({ categories, onAllCategories }) {
+  const pathname = usePathname();
+  const scrollRef = useRef(null);
+  const trackRef = useRef(null);
+  const closeTimer = useRef();
+  const openedAt = useRef(0);
+  const [thumb, setThumb] = useState({ left: 0, width: 100, can: false, atStart: true, atEnd: false });
+  const [drop, setDrop] = useState(null); // {cat, x, y}
+  const [offer, setOffer] = useState(false);
+  const cats = categories.filter(c => c.count > 0);
+
+  const update = () => {
+    const el = scrollRef.current; if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 4) { setThumb({ left: 0, width: 100, can: false, atStart: true, atEnd: true }); return; }
+    const width = Math.max(12, (el.clientWidth / el.scrollWidth) * 100);
+    const left = (el.scrollLeft / max) * (100 - width);
+    setThumb({ left, width, can: true, atStart: el.scrollLeft <= 4, atEnd: el.scrollLeft >= max - 4 });
+  };
+  useEffect(() => {
+    update();
+    setOffer(window.location.search.includes('offer=1'));
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [pathname, cats.length]);
+  useEffect(() => { setDrop(null); }, [pathname]);
+
+  const openDrop = (c, target) => {
+    clearTimeout(closeTimer.current);
+    const subs = (c.children || []).filter(s => s.count > 0);
+    if (!subs.length) { setDrop(null); return; }
+    const r = target.getBoundingClientRect();
+    openedAt.current = Date.now();
+    setDrop({ cat: c, subs, x: Math.max(8, Math.min(r.left, window.innerWidth - 252)), y: r.bottom + 2 });
+  };
+  const scheduleClose = () => { closeTimer.current = setTimeout(() => setDrop(null), 220); };
+
+  // Draggable slider track under the nav row (screenshot style)
+  const trackTo = (clientX) => {
+    const el = scrollRef.current, tr = trackRef.current; if (!el || !tr) return;
+    const r = tr.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    el.scrollLeft = ratio * (el.scrollWidth - el.clientWidth);
+  };
+  const onTrackDown = (e) => {
+    e.preventDefault();
+    trackTo(e.clientX);
+    const move = (ev) => trackTo(ev.clientX);
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  const nudge = (dir) => scrollRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  const activeCat = pathname?.startsWith('/category/') ? pathname.split('/')[2] : '';
+
+  return (<nav className="nav navslider" onMouseLeave={scheduleClose}>
+    <div className="container navslider-in">
+      <button type="button" className="allcat" onClick={onAllCategories}>
+        <Icon name="menu" size={17} /><span>All Categories</span>
+      </button>
+      <div className="nav-scroll-wrap">
+        {thumb.can && !thumb.atStart && (
+          <button type="button" className="nav-arrow left" aria-label="Scroll categories left" onClick={() => nudge(-1)}>
+            <Icon name="chevL" size={18} /></button>)}
+        <div className="nav-scroll" ref={scrollRef} onScroll={() => { update(); if (Date.now() - openedAt.current > 600) setDrop(null); }}>
+          <Link href="/" className={pathname === '/' ? 'on' : ''}>Home</Link>
+          <Link href="/products" className={pathname === '/products' && !offer ? 'on' : ''}>All Products</Link>
+          <Link href="/products?offer=1" className={'hot' + (offer ? ' on' : '')}>
+            <Icon name="flame" size={16} /> Hot Deals <Icon name="flame" size={16} /></Link>
+          {cats.map(c => {
+            const subs = (c.children || []).filter(s => s.count > 0);
+            return (<span key={c.id} className="nav-item"
+              onMouseEnter={(e) => openDrop(c, e.currentTarget)}>
+              <Link href={`/category/${c.slug}`} className={activeCat === c.slug ? 'on' : ''}>
+                {c.slug === 'organic-food' && <Icon name="leaf" size={15} />}{c.name}</Link>
+              {subs.length > 0 && (
+                <button type="button" className="nav-chev" aria-label={`${c.name} subcategories`}
+                  onClick={(e) => (drop?.cat.id === c.id && Date.now() - openedAt.current > 450) ? setDrop(null) : openDrop(c, e.currentTarget.closest('.nav-item'))}>
+                  <Icon name="chevD" size={15} /></button>)}
+            </span>);
+          })}
+        </div>
+        {thumb.can && !thumb.atEnd && (
+          <button type="button" className="nav-arrow right" aria-label="Scroll categories right" onClick={() => nudge(1)}>
+            <Icon name="chevR" size={18} /></button>)}
+      </div>
+      <div className="nav-track" ref={trackRef} onPointerDown={onTrackDown} role="scrollbar"
+        aria-label="Category slider" aria-orientation="horizontal">
+        <div className="nav-thumb" style={{ left: thumb.left + '%', width: thumb.width + '%' }} />
+      </div>
+    </div>
+    {drop && (
+      <div className="nav-drop" style={{ left: drop.x, top: drop.y }}
+        onMouseEnter={() => clearTimeout(closeTimer.current)} onMouseLeave={scheduleClose}>
+        <Link href={`/category/${drop.cat.slug}`} className="nav-drop-head"
+          onClick={() => setDrop(null)}>All {drop.cat.name} <small>({drop.cat.count})</small></Link>
+        {drop.subs.map(s => (
+          <Link key={s.id} href={`/category/${drop.cat.slug}?sub=${s.slug}`} onClick={() => setDrop(null)}>
+            {s.name} <small>({s.count})</small></Link>))}
+      </div>)}
+  </nav>);
+}
+
 function Header({ settings, categories }) {
   const { count, subtotal, setOpen, wishlist } = useCart();
   const [menu, setMenu] = useState(false);
@@ -68,7 +171,7 @@ function Header({ settings, categories }) {
   };
   return (<>
     <div className="topbar"><div className="container">
-      <span>সারা বাংলাদেশে হোম ডেলিভারি · ক্যাশ অন ডেলিভারি</span>
+      <span>Home Delivery All Over Bangladesh · Cash on Delivery</span>
       <span style={{ display: 'flex', gap: 18 }}>
         <a href={`tel:${settings.phone}`}>Hotline: {settings.phone}</a>
         <Link href="/track-order">Track Order</Link><Link href="/about">About Us</Link>
@@ -79,7 +182,7 @@ function Header({ settings, categories }) {
       <Link href="/" className="logo"><img src="/jawata-mart-logo.jpg" alt="Jawata Mart" /></Link>
       <form className="searchbox" onSubmit={(e) => { e.preventDefault(); setSug([]); router.push('/products?search=' + encodeURIComponent(q)); }}>
         <div className="searchrow">
-          <input value={q} onChange={e => onSearch(e.target.value)} placeholder="পণ্য খুঁজুন… যেমন: Ear Muff, School Bag" aria-label="Search products" />
+          <input value={q} onChange={e => onSearch(e.target.value)} placeholder="Search products… e.g. Ear Muff, School Bag" aria-label="Search products" />
           <button type="submit"><Icon name="search" size={18} /> Search</button>
         </div>
         {sug.length > 0 && <div className="suggest">{sug.slice(0, 6).map(p => (
@@ -92,11 +195,7 @@ function Header({ settings, categories }) {
         <button className="head-btn" onClick={() => setOpen(true)}><span className="head-ic"><Icon name="cart" size={21} /></span><span className="lbl">Cart<small>{taka(subtotal)}</small></span>{count > 0 && <span className="cart-count">{count}</span>}</button>
       </div>
     </div>
-    <nav className="nav"><div className="container">
-      <Link href="/products" className="allcat"><Icon name="menu" size={17} /> All Categories</Link>
-      {categories.filter(c => c.count > 0).slice(0, 10).map(c => <Link key={c.id} href={`/category/${c.slug}`}>{c.name}</Link>)}
-      <Link href="/products?offer=1" style={{ color: '#ffb37a' }}>Offer Zone</Link>
-    </div></nav></header>
+    <NavSlider categories={categories} onAllCategories={() => setMenu(true)} /></header>
     {menu && <div className="drawer-wrap" onClick={() => setMenu(false)}>
       <aside className="menu-drawer" onClick={e => e.stopPropagation()}>
         <div className="drawer-head"><b>All Categories</b>
@@ -120,7 +219,7 @@ function Footer({ settings, categories }) {
   return (<footer className="footer"><div className="container">
     <div className="cols">
       <div>
-        <img src="/jawata-mart-logo.jpg" alt="Jawata Mart" style={{ height: 54, background: '#fff', borderRadius: 6, padding: 4 }} />
+        <img src="/jawata-mart-logo.jpg" alt="Jawata Mart" style={{ width: 158, height: 54, objectFit: 'cover', objectPosition: 'center', background: '#fff', borderRadius: 8, padding: 2 }} />
         <p style={{ fontSize: 14, lineHeight: 1.65 }}>{settings.tagline || 'Authentic Lifestyle, Organic & Household Products Across Bangladesh'}</p>
         <div className="pay-chips"><span>bKash</span><span>Nagad</span><span>Cash on Delivery</span><span>Bank Transfer</span></div>
       </div>
@@ -245,10 +344,10 @@ export function ProductCard({ p }) {
 
 export function PaymentFields({ method, setMethod, trx, setTrx, sender, setSender, settings }) {
   const methods = [
-    ['COD', 'Cash on Delivery', 'পণ্য হাতে পেয়ে টাকা দিন'],
+    ['COD', 'Cash on Delivery', 'Pay when you receive your product'],
     ['BKASH', 'bKash', `Send Money: ${settings.bkashMerchantNumber || settings.phone}`],
     ['NAGAD', 'Nagad', `Send Money: ${settings.nagadMerchantNumber || settings.phone}`],
-    ['BANK', 'Bank Transfer (UCB)', 'Bank transfer করে TrxID দিন'],
+    ['BANK', 'Bank Transfer (UCB)', 'Transfer to our bank account and enter the TrxID'],
   ];
   return (<div className="field"><label>Payment Method *</label>
     <div className="radio-row">{methods.map(([v, label, sub]) => (
@@ -299,14 +398,14 @@ function QuickOrder({ product, onClose }) {
           {v.image && <img src={v.image} alt="" />}{v.name} · {taka(v.price)}{v.stock <= 0 ? ' (Stock Out)' : ''}
         </button>))}</div></div>}
     <div className="field"><label>Quantity</label><Qty value={qty} max={stock} onChange={q => setQty(Math.max(1, q))} /></div>
-    <div className="field"><label>আপনার নাম (Full Name) *</label><input value={name} onChange={e => setName(e.target.value)} required /></div>
+    <div className="field"><label>Full Name *</label><input value={name} onChange={e => setName(e.target.value)} required /></div>
     <div className="two-col">
-      <div className="field"><label>মোবাইল নম্বর *</label><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" required /></div>
-      <div className="field"><label>জেলা (District) *</label>
+      <div className="field"><label>Mobile Number *</label><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" required /></div>
+      <div className="field"><label>District *</label>
         <input list="districts" value={district} onChange={e => setDistrict(e.target.value)} required />
         <datalist id="districts">{DISTRICTS.map(d => <option key={d} value={d} />)}</datalist></div>
     </div>
-    <div className="field"><label>সম্পূর্ণ ঠিকানা (Full Address) *</label><textarea rows={2} value={address} onChange={e => setAddress(e.target.value)} required /></div>
+    <div className="field"><label>Full Address *</label><textarea rows={2} value={address} onChange={e => setAddress(e.target.value)} required /></div>
     <PaymentFields method={method} setMethod={setMethod} trx={trx} setTrx={setTrx} sender={sender} setSender={setSender} settings={settings} />
     <div className="summary" style={{ marginBottom: 14 }}>
       <div className="row"><span>Subtotal</span><b>{taka(subtotal)}</b></div>

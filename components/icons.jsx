@@ -26,6 +26,11 @@ const P = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   heart: 'M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9z',
   x: 'M5 5l14 14M19 5L5 19',
+  flame: 'M12 22c4.4 0 7-2.8 7-6.5 0-3-2-5.4-3.5-7C14 6.7 13 5 13 2c-3 2-5 4.6-5 7.5 0 .8.1 1.5.4 2.2C7.5 10.8 6.8 9.6 6.5 8 5.6 9.7 5 11.4 5 13.5 5 18.2 7.6 22 12 22z',
+  leaf: 'M5 19C5 10 12 4 21 3c0 9-5 16-14 16M5 19c3-6 7-10 12-13',
+  chevD: 'M6 9l6 6 6-6',
+  chevL: 'M15 5l-7 7 7 7',
+  chevR: 'M9 5l7 7-7 7',
 };
 export default function Icon({ name, size = 20 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[name] || P.box} /></svg>);

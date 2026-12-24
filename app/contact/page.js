@@ -9,7 +9,7 @@ export default async function Page() {
       <div style={{ display: 'flex', gap: 12 }}><Icon name="pin" /><span><b>Address:</b> {s.address}</span></div>
       <div style={{ display: 'flex', gap: 12 }}><Icon name="phone" /><span><b>Hotline:</b> <a href={`tel:${s.phone}`} style={{ color: '#fc6e02', fontWeight: 700 }}>{s.phone}</a></span></div>
       <div style={{ display: 'flex', gap: 12 }}><Icon name="mail" /><span><b>Email:</b> {s.email}</span></div>
-      <a className="btn green" href={`https://wa.me/880${s.phone.slice(1)}`} target="_blank" rel="noreferrer"><WhatsAppIcon /> WhatsApp এ মেসেজ করুন</a>
+      <a className="btn green" href={`https://wa.me/880${s.phone.slice(1)}`} target="_blank" rel="noreferrer"><WhatsAppIcon /> Message on WhatsApp</a>
     </div>
   </main>);
 }

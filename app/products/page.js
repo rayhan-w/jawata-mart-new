@@ -36,7 +36,7 @@ export default async function Products({ searchParams }) {
         </div>
         <div className="grid">
           {products.map(p => <ProductCard key={p.id} p={p} />)}</div>
-        {products.length === 0 && <div className="prose" style={{ textAlign: 'center' }}>কোনো পণ্য পাওয়া যায়নি। <Link href="/products" style={{ color: '#fc6e02', fontWeight: 700 }}>সব পণ্য দেখুন</Link></div>}
+        {products.length === 0 && <div className="prose" style={{ textAlign: 'center' }}>No products found. <Link href="/products" style={{ color: '#fc6e02', fontWeight: 700 }}>View All Products</Link></div>}
       </section>
     </div>
   </main>);

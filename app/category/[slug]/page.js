@@ -27,6 +27,6 @@ export default async function CategoryPage({ params, searchParams }) {
     </div>
     <p style={{ color: '#777' }}>Showing {products.length} products</p>
     <div className="grid">{products.map(p => <ProductCard key={p.id} p={p} />)}</div>
-    {products.length === 0 && <div className="prose" style={{ textAlign: 'center' }}>এই ক্যাটাগরিতে এখন কোনো পণ্য নেই।</div>}
+    {products.length === 0 && <div className="prose" style={{ textAlign: 'center' }}>No products in this category yet.</div>}
   </main>);
 }

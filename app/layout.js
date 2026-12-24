@@ -7,7 +7,7 @@ export const metadata = { title: 'Jawata Mart | Trusted Multi-Category Shopping 
 export const dynamic = 'force-dynamic';
 export default async function RootLayout({ children }) {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
-  return (<html lang="bn"><body>
+  return (<html lang="en"><body>
     <CartProvider settings={settings} categories={categories}>{children}</CartProvider>
   </body></html>);
 }

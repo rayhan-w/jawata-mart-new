@@ -40,18 +40,18 @@ export function ProductDetail({ p, related }) {
         <p style={{ fontWeight: 700, marginBottom: 6 }}>Quantity:</p>
         <Qty value={qty} max={stock} onChange={q => setQty(Math.max(1, q))} />
         <ul className="tick-list">
-          <li><Icon name="check" size={18} /> Cash on Delivery — পণ্য হাতে পেয়ে টাকা দিন</li>
-          <li><Icon name="check" size={18} /> সারা বাংলাদেশে হোম ডেলিভারি</li>
+          <li><Icon name="check" size={18} /> Cash on Delivery — Pay when you receive your product</li>
+          <li><Icon name="check" size={18} /> Home Delivery All Over Bangladesh</li>
           <li><Icon name="check" size={18} /> 7-day easy replacement</li>
         </ul>
         <div style={{ display: 'grid', gap: 10, marginTop: 8, maxWidth: 460 }}>
           <button className="btn" style={{ padding: 15, fontSize: 16 }} disabled={stock <= 0} onClick={() => add(p, variant, qty)}>
             <Icon name="cart" /> Add to Cart</button>
           <button className="btn navy" style={{ padding: 15, fontSize: 16 }} disabled={stock <= 0} onClick={() => setQuick({ ...p, variants: p.variants })}>
-            <Icon name="bag" /> Buy Now — অর্ডার করুন</button>
+            <Icon name="bag" /> Buy Now — Order Now</button>
           <a className="btn green" style={{ padding: 14 }} target="_blank" rel="noreferrer"
-            href={`https://wa.me/880${settings.phone.slice(1)}?text=${encodeURIComponent('আমি এই পণ্যটি অর্ডার করতে চাই: ' + p.name + ' (' + taka(price) + ')')}`}>
-            <WhatsAppIcon /> WhatsApp এ অর্ডার করুন</a>
+            href={`https://wa.me/880${settings.phone.slice(1)}?text=${encodeURIComponent('I want to order this product: ' + p.name + ' (' + taka(price) + ')')}`}>
+            <WhatsAppIcon /> Order on WhatsApp</a>
         </div>
         <div className="pd-trust">
           <span><Icon name="truck" size={19} /> Fast Delivery</span>
@@ -60,7 +60,7 @@ export function ProductDetail({ p, related }) {
         </div>
         <div className="summary" style={{ marginTop: 18, maxWidth: 460 }}>
           <div className="row"><span>Delivery Charge</span><b>Dhaka {taka(settings.insideDhakaFee)} · Outside {taka(settings.outsideDhakaFee)}</b></div>
-          <div className="row"><span>Free Delivery</span><b>{taka(settings.freeDeliveryThreshold)}+ order এ</b></div>
+          <div className="row"><span>Free Delivery</span><b>{taka(settings.freeDeliveryThreshold)}+ orders</b></div>
           <div className="row"><span>Payment</span><b>Cash on Delivery / bKash / Nagad</b></div>
         </div>
       </div>
@@ -72,17 +72,17 @@ export function ProductDetail({ p, related }) {
     </div>
     {tab === 'desc' && (p.description
       ? <div className="prose" dangerouslySetInnerHTML={{ __html: p.description }} />
-      : <div className="prose">{p.name} — Jawata Mart থেকে অর্ডার করুন, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি। বিস্তারিত জানতে কল করুন: {settings.phone}</div>)}
+      : <div className="prose">{p.name} — Order from Jawata Mart with Cash on Delivery all over Bangladesh. For details, call: {settings.phone}</div>)}
     {tab === 'spec' && (specs.length > 0
       ? <table className="spec-table"><tbody>{specs.map(([k, v]) => <tr key={k}><td>{k}</td><td>{String(v)}</td></tr>)}</tbody></table>
       : <div className="prose">SKU: {variant?.sku || p.sku || '—'}{p.categoryName ? ' · Category: ' + p.categoryName : ''}</div>)}
     {tab === 'rev' && <div className="prose">{p.reviewCount > 0
-      ? <>★ {Number(p.rating).toFixed(1)} / 5 — {p.reviewCount} জন ক্রেতার রেটিং।</>
-      : 'এই পণ্যে এখনো কোনো রিভিউ নেই।'}</div>}
+      ? <>★ {Number(p.rating).toFixed(1)} / 5 — {p.reviewCount} customer ratings.</>
+      : 'No reviews for this product yet.'}</div>}
     <div className="pd-sticky">
       <div className="pd-sticky-price">{taka(price)}{regular > price && <s>{taka(regular)}</s>}</div>
       <button className="btn" disabled={stock <= 0} onClick={() => setQuick({ ...p, variants: p.variants })}>
-        <Icon name="bag" size={17} /> Buy Now — অর্ডার করুন</button>
+        <Icon name="bag" size={17} /> Buy Now — Order Now</button>
     </div>
     {related.length > 0 && <><div className="sec-head"><h2>Related Products</h2></div>
       <div className="grid">{related.map(r => <RelatedCard key={r.id} p={r} />)}</div></>}
@@ -115,7 +115,7 @@ export function CartPage() {
       </div>
       <div className="summary">
         <div className="row"><span>Subtotal</span><b>{taka(subtotal)}</b></div>
-        <div className="row"><span>Delivery</span><b>{subtotal >= settings.freeDeliveryThreshold ? 'FREE' : 'Zone অনুযায়ী checkout এ'}</b></div>
+        <div className="row"><span>Delivery</span><b>{subtotal >= settings.freeDeliveryThreshold ? 'FREE' : 'Calculated by zone at checkout'}</b></div>
         <div className="row total"><span>Total</span><span>{taka(subtotal)}</span></div>
         <Link href="/checkout" className="btn" style={{ width: '100%', padding: 14, marginTop: 12 }}>Proceed to Checkout</Link>
       </div>
@@ -139,7 +139,7 @@ export function CheckoutPage() {
   };
   const submit = async (e) => {
     e.preventDefault(); setErr('');
-    if (!/^01[3-9]\d{8}$/.test(phone.replace(/\D/g, '').replace(/^880/, '0'))) { setErr('সঠিক 11 ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)'); return; }
+    if (!/^01[3-9]\d{8}$/.test(phone.replace(/\D/g, '').replace(/^880/, '0'))) { setErr('Please enter a valid 11-digit mobile number (01XXXXXXXXX)'); return; }
     setBusy(true);
     const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, phone, address, zone, paymentMethod: method, trxId: trx, senderNumber: sender, couponCode: discount ? coupon : '',
@@ -157,18 +157,18 @@ export function CheckoutPage() {
         <h3 style={{ marginTop: 0 }}>Delivery Information</h3>
         <div className="field"><label>Full Name *</label><input value={name} onChange={e => setName(e.target.value)} required /></div>
         <div className="field"><label>Mobile Number *</label><input value={phone} onChange={e => setPhone(e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" required /></div>
-        <div className="field"><label>Full Address *</label><textarea rows={3} value={address} onChange={e => setAddress(e.target.value)} placeholder="বাসা/হোল্ডিং, রোড, এলাকা, থানা, জেলা" required /></div>
+        <div className="field"><label>Full Address *</label><textarea rows={3} value={address} onChange={e => setAddress(e.target.value)} placeholder="House/Holding, Road, Area, Thana, District" required /></div>
         <div className="field"><label>Delivery Zone *</label>
           <div className="radio-row">
-            {[['INSIDE_DHAKA', 'Inside Dhaka (ঢাকার ভিতরে)', settings.insideDhakaFee],
-              ['NEARBY_DHAKA', 'Nearby Dhaka (ঢাকার আশেপাশে)', settings.suburbsDhakaFee],
-              ['OUTSIDE_DHAKA', 'Outside Dhaka (ঢাকার বাইরে)', settings.outsideDhakaFee]].map(([v, label, f]) => (
+            {[['INSIDE_DHAKA', 'Inside Dhaka', settings.insideDhakaFee],
+              ['NEARBY_DHAKA', 'Nearby Dhaka', settings.suburbsDhakaFee],
+              ['OUTSIDE_DHAKA', 'Outside Dhaka', settings.outsideDhakaFee]].map(([v, label, f]) => (
               <label key={v} className={zone === v ? 'sel' : ''}>
                 <input type="radio" name="zone" checked={zone === v} onChange={() => setZone(v)} style={{ width: 'auto' }} />
                 <span style={{ flex: 1 }}>{label}</span><b>{delivery === 0 ? 'FREE' : taka(f)}</b>
               </label>))}
           </div>
-          {delivery === 0 && <p style={{ color: '#2e7d32', fontWeight: 700 }}>আপনি FREE delivery পাচ্ছেন ({taka(settings.freeDeliveryThreshold)}+ order)</p>}
+          {delivery === 0 && <p style={{ color: '#2e7d32', fontWeight: 700 }}>You are getting FREE delivery ({taka(settings.freeDeliveryThreshold)}+ orders)</p>}
         </div>
         <PaymentFields method={method} setMethod={setMethod} trx={trx} setTrx={setTrx} sender={sender} setSender={setSender} settings={settings} />
       </div>
@@ -232,7 +232,7 @@ export function WishlistPage() {
   const { wishlist } = useCart();
   return (<main className="container"><h1 className="page-title">My Wishlist ({wishlist.length})</h1>
     {wishlist.length === 0
-      ? <div className="prose" style={{ textAlign: 'center' }}>Wishlist খালি। পণ্যের কার্ডে ♥ চাপ দিয়ে পছন্দের পণ্য রাখুন।<br /><br />
+      ? <div className="prose" style={{ textAlign: 'center' }}>Your wishlist is empty. Tap the heart on a product card to save it here.<br /><br />
           <Link className="btn" href="/products">Shop Now</Link></div>
       : <div className="grid">{wishlist.map(p => <ProductCard key={p.id} p={p} />)}</div>}
   </main>);

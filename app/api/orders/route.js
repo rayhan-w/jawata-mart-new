@@ -13,11 +13,11 @@ export async function POST(req) {
   const zone = ['INSIDE_DHAKA', 'NEARBY_DHAKA', 'OUTSIDE_DHAKA'].includes(body.zone) ? body.zone : 'OUTSIDE_DHAKA';
   const method = ['COD', 'BKASH', 'NAGAD', 'BANK'].includes(body.paymentMethod) ? body.paymentMethod : 'COD';
   const trxId = String(body.trxId || '').trim(), senderNumber = normPhone(body.senderNumber);
-  if (name.length < 2) return NextResponse.json({ error: 'আপনার নাম দিন' }, { status: 400 });
-  if (!isBdMobile(phone)) return NextResponse.json({ error: 'সঠিক 11 ডিজিটের মোবাইল নম্বর দিন (01XXXXXXXXX)' }, { status: 400 });
-  if (address.length < 8) return NextResponse.json({ error: 'সম্পূর্ণ ঠিকানা দিন' }, { status: 400 });
+  if (name.length < 2) return NextResponse.json({ error: 'Please enter your full name' }, { status: 400 });
+  if (!isBdMobile(phone)) return NextResponse.json({ error: 'Please enter a valid 11-digit mobile number (01XXXXXXXXX)' }, { status: 400 });
+  if (address.length < 8) return NextResponse.json({ error: 'Please enter your full address' }, { status: 400 });
   if (method !== 'COD' && (!trxId || !isBdMobile(senderNumber)))
-    return NextResponse.json({ error: 'Sender Number ও TrxID দিন' }, { status: 400 });
+    return NextResponse.json({ error: 'Please enter Sender Number and TrxID' }, { status: 400 });
   const items = Array.isArray(body.items) ? body.items.filter(i => i.productId && i.qty > 0) : [];
   if (!items.length) return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
   const settings = await getSettings();
@@ -27,11 +27,11 @@ export async function POST(req) {
       for (const item of items) {
         const qty = Math.min(Math.max(1, parseInt(item.qty) || 1), 100);
         const product = await tx.product.findUnique({ where: { id: item.productId }, include: { variants: true } });
-        if (!product || !product.isActive) throw new Error('একটি পণ্য পাওয়া যায়নি');
+        if (!product || !product.isActive) throw new Error('A product was not found');
         const variant = item.variantId ? product.variants.find(v => v.id === item.variantId) : null;
-        if (item.variantId && !variant) throw new Error('Variant পাওয়া যায়নি: ' + product.name);
+        if (item.variantId && !variant) throw new Error('Variant not found: ' + product.name);
         const stock = variant ? variant.stock : product.stock;
-        if (stock < qty) throw new Error(`স্টক নেই: ${product.name}${variant ? ' — ' + variant.name : ''} (available ${stock})`);
+        if (stock < qty) throw new Error(`Out of stock: ${product.name}${variant ? ' — ' + variant.name : ''} (available ${stock})`);
         const price = variant ? variant.price : product.price; // server-side price, never trust client
         subtotal += price * qty;
         lines.push({ product, variant, qty, price });
