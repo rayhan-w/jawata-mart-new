@@ -10,7 +10,7 @@ export function Hero({ slides }) {
   if (!slides.length) return null;
   const s = slides[i];
   return (<section className="hero">
-    <img src={s.image} alt={s.title || 'Jawata Mart'} />
+    <img src={s.image} alt={s.title || 'Jawata Mart'} fetchPriority="high" />
     <div className="hero-dots">{slides.map((x, j) => <button key={x.id} className={j === i ? 'on' : ''} aria-label={'Slide ' + (j + 1)} onClick={() => setI(j)} />)}</div>
     {(s.title || s.ctaText) && <div className={'hero-cap' + (s.title ? '' : ' only-cta')}>
       <div>{s.title && <h2>{s.title}</h2>}{s.subtitle && <p>{s.subtitle}</p>}</div>

@@ -25,12 +25,12 @@ export function ProductDetail({ p, related }) {
       <div>
         <h1>{p.name}</h1>
         {p.reviewCount > 0
-          ? <div className="rating" style={{ fontSize: 15 }}>★ {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
+          ? <div className="rating" style={{ fontSize: 14, justifyContent: 'flex-start' }}><Icon name="star" size={14} /> {Number(p.rating).toFixed(1)} <span>({p.reviewCount} reviews)</span></div>
           : <div style={{ color: '#999' }}>No reviews yet</div>}
         <p style={{ color: '#666', fontSize: 14 }}>SKU: {variant?.sku || p.sku || '—'}{p.brand && p.brand !== 'Brand' ? ' · Brand: ' + p.brand : ''}</p>
-        <div className="price" style={{ fontSize: 32 }}>{taka(price)}{regular > price && <s>{taka(regular)}</s>}
+        <div className="price" style={{ fontSize: 26 }}>{taka(price)}{regular > price && <s>{taka(regular)}</s>}
           {regular > price && <span className="save-badge" style={{ position: 'static', marginLeft: 10, verticalAlign: 'middle' }}>Save {taka(regular - price)}</span>}</div>
-        <div className={'stockline ' + (stock > 0 ? 'in' : 'out')} style={{ fontSize: 15 }}>{stock > 0 ? `● In Stock (${stock} pcs available)` : '● Out of Stock'}</div>
+        <div className={'stockline ' + (stock > 0 ? 'in' : 'out')} style={{ fontSize: 15 }}>{stock > 0 ? `In Stock (${stock} pcs available)` : 'Out of Stock'}</div>
         {p.variants.length > 0 && <><p style={{ fontWeight: 700, marginBottom: 4 }}>Colour / Variant:</p>
           <div className="var-row">{p.variants.map(v => (
             <button key={v.id} className={'var-btn' + (variant?.id === v.id ? ' on' : '')}
@@ -79,6 +79,11 @@ export function ProductDetail({ p, related }) {
     {tab === 'rev' && <div className="prose">{p.reviewCount > 0
       ? <>★ {Number(p.rating).toFixed(1)} / 5 — {p.reviewCount} জন ক্রেতার রেটিং।</>
       : 'এই পণ্যে এখনো কোনো রিভিউ নেই।'}</div>}
+    <div className="pd-sticky">
+      <div className="pd-sticky-price">{taka(price)}{regular > price && <s>{taka(regular)}</s>}</div>
+      <button className="btn" disabled={stock <= 0} onClick={() => setQuick({ ...p, variants: p.variants })}>
+        <Icon name="bag" size={17} /> Buy Now — অর্ডার করুন</button>
+    </div>
     {related.length > 0 && <><div className="sec-head"><h2>Related Products</h2></div>
       <div className="grid">{related.map(r => <RelatedCard key={r.id} p={r} />)}</div></>}
   </main>);

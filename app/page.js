@@ -20,6 +20,12 @@ export default async function Home() {
   const topSelling = [...inStock].sort((a, b) => b.reviewCount - a.reviewCount).slice(0, 8);
   return (<main className="container">
     <Hero slides={slides} />
+    <div className="offer-strip">
+      <span><Icon name="cash" size={17} /> ক্যাশ অন ডেলিভারি</span>
+      <span><Icon name="truck" size={17} /> সারা বাংলাদেশে হোম ডেলিভারি</span>
+      <span><Icon name="tag" size={17} /> {taka(settings.freeDeliveryThreshold)}+ অর্ডারে FREE Delivery</span>
+      <a href={`tel:${settings.phone}`}><Icon name="phone" size={16} /> Hotline: {settings.phone}</a>
+    </div>
     <section>
     <div className="sec-head"><h2>Popular Categories</h2><Link href="/products">VIEW ALL →</Link></div>
     <div className="cat-strip">
