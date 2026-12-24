@@ -57,6 +57,7 @@ export function CartProvider({ settings, categories, children }) {
 
 function Header({ settings, categories }) {
   const { count, subtotal, setOpen, wishlist } = useCart();
+  const [menu, setMenu] = useState(false);
   const [q, setQ] = useState(''); const [sug, setSug] = useState([]); const router = useRouter(); const timer = useRef();
   const onSearch = (v) => {
     setQ(v); clearTimeout(timer.current);
@@ -74,6 +75,7 @@ function Header({ settings, categories }) {
       </span>
     </div></div>
     <header className="header"><div className="container header-in">
+      <button type="button" className="menu-btn" aria-label="Open menu" onClick={() => setMenu(true)}>☰</button>
       <Link href="/" className="logo"><img src="/jawata-mart-logo.jpg" alt="Jawata Mart" /></Link>
       <form className="searchbox" onSubmit={(e) => { e.preventDefault(); setSug([]); router.push('/products?search=' + encodeURIComponent(q)); }}>
         <div className="searchrow">
@@ -95,6 +97,22 @@ function Header({ settings, categories }) {
       {categories.filter(c => c.count > 0).slice(0, 10).map(c => <Link key={c.id} href={`/category/${c.slug}`}>{c.name}</Link>)}
       <Link href="/products?offer=1" style={{ color: '#ffb37a' }}>Offer Zone</Link>
     </div></nav></header>
+    {menu && <div className="drawer-wrap" onClick={() => setMenu(false)}>
+      <aside className="menu-drawer" onClick={e => e.stopPropagation()}>
+        <div className="drawer-head"><b>All Categories</b>
+          <button className="xbtn" aria-label="Close menu" onClick={() => setMenu(false)}>×</button></div>
+        <nav className="menu-links">
+          <Link href="/" onClick={() => setMenu(false)}>Home</Link>
+          <Link href="/products" onClick={() => setMenu(false)}>Shop All Products</Link>
+          {categories.filter(c => c.count > 0).map(c => (
+            <Link key={c.id} href={`/category/${c.slug}`} onClick={() => setMenu(false)}>{c.name} <small>({c.count})</small></Link>))}
+          <Link href="/products?offer=1" onClick={() => setMenu(false)}>Offer Zone</Link>
+          <Link href="/track-order" onClick={() => setMenu(false)}>Track Order</Link>
+          <Link href="/about" onClick={() => setMenu(false)}>About Us</Link>
+          <Link href="/contact" onClick={() => setMenu(false)}>Contact Us</Link>
+        </nav>
+      </aside>
+    </div>}
   </>);
 }
 

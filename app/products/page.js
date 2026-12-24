@@ -34,7 +34,7 @@ export default async function Products({ searchParams }) {
             <Link href={qs({ sort: 'rating' })}><button className={sp.sort === 'rating' ? 'on' : ''}>Top Rated</button></Link>
           </span>
         </div>
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))' }}>
+        <div className="grid">
           {products.map(p => <ProductCard key={p.id} p={p} />)}</div>
         {products.length === 0 && <div className="prose" style={{ textAlign: 'center' }}>কোনো পণ্য পাওয়া যায়নি। <Link href="/products" style={{ color: '#fc6e02', fontWeight: 700 }}>সব পণ্য দেখুন</Link></div>}
       </section>

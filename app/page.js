@@ -22,7 +22,7 @@ export default async function Home() {
   return (<main className="container">
     <Hero slides={slides} />
     <TrustStrip />
-    <section className="tint-sky">
+    <section>
     <div className="sec-head"><h2>Popular Categories</h2><Link href="/products">VIEW ALL →</Link></div>
     <div className="cat-strip">
       {categories.filter(c => c.count > 0).slice(0, 16).map(c => (
@@ -37,7 +37,7 @@ export default async function Home() {
     <div className="grid">{topSelling.map(p => <ProductCard key={p.id} p={p} />)}</div>
     {groups.length > 0 && <>
       <div className="sec-head"><h2>Combo &amp; Collection Deals</h2><Link href="/products">VIEW ALL →</Link></div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))' }}>
+      <div className="group-grid">
         {groups.map(g => (
           <Link key={g.id} href={`/group/${g.slug}`} className="group-card">
             <img src={g.products[0]?.image || g.image || '/placeholder.svg'} alt={g.name} loading="lazy" />
@@ -58,7 +58,7 @@ export default async function Home() {
       <div><b>Dhaka Suburbs (ঢাকার আশেপাশে)</b><div className="amt">{taka(settings.suburbsDhakaFee)}</div><span>1–2 Business Days</span></div>
       <div><b>Outside Dhaka (ঢাকার বাইরে)</b><div className="amt">{taka(settings.outsideDhakaFee)}</div><span>2–3 Business Days · Free over {taka(settings.freeDeliveryThreshold)}</span></div>
     </div>
-    <section className="tint-peach">
+    <section>
     <div className="sec-head"><h2>Trusted by Bangladeshi Families</h2></div>
     <div className="reviews">{REVIEWS.map(([name, area, text]) => (
       <div className="review" key={name}><div className="stars">★★★★★</div><p>“{text}”</p><b>{name}</b><span>{area}</span></div>))}</div>
