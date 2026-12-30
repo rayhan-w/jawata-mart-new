@@ -24,7 +24,7 @@ export function Dashboard() {
     <div className="panel"><h3 style={{ marginTop: 0 }}>Recent Orders</h3>
       <table className="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
       <tbody>{d.recentOrders.map(o => <tr key={o.id}>
-        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#fc6e02', fontWeight: 800 }}>{o.orderNumber}</Link></td>
+        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#0f3c7d', fontWeight: 800 }}>{o.orderNumber}</Link></td>
         <td>{o.customerName}</td><td>{o.customerPhone}</td><td><b>{taka(o.total)}</b></td>
         <td>{o.paymentMethod}</td><td><Badge v={o.status} /></td><td>{fmtDate(o.createdAt)}</td></tr>)}</tbody></table>
     </div></>);
@@ -51,7 +51,7 @@ export function OrdersManager() {
     <div className="panel"><table className="tbl">
       <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Update Status</th><th>Date</th></tr></thead>
       <tbody>{orders.map(o => <tr key={o.id}>
-        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#fc6e02', fontWeight: 800 }}>{o.orderNumber}</Link></td>
+        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#0f3c7d', fontWeight: 800 }}>{o.orderNumber}</Link></td>
         <td>{o.customerName}<br /><small>{o.customerPhone}</small></td>
         <td>{o.items.map(i => `${i.productName} ×${i.quantity}`).join(', ')}</td>
         <td><b>{taka(o.total)}</b></td>
@@ -106,7 +106,7 @@ export function PaymentsManager() {
       {payments.length === 0 && <p style={{ color: '#777' }}>No prepaid payments yet. When a customer orders via bKash/Nagad/Bank, it will appear here with the TrxID.</p>}
       <table className="tbl"><thead><tr><th>Order</th><th>Method</th><th>TrxID</th><th>Sender Number</th><th>Amount</th><th>Status</th><th>Internal Note</th><th>Action</th></tr></thead>
       <tbody>{payments.map(p => <tr key={p.id}>
-        <td><Link href={`/admin/orders/${p.order.id}`} style={{ color: '#fc6e02', fontWeight: 800 }}>{p.order.orderNumber}</Link><br /><small>{p.order.customerName} · {p.order.customerPhone}</small></td>
+        <td><Link href={`/admin/orders/${p.order.id}`} style={{ color: '#0f3c7d', fontWeight: 800 }}>{p.order.orderNumber}</Link><br /><small>{p.order.customerName} · {p.order.customerPhone}</small></td>
         <td><b>{p.method}</b></td><td>{p.trxId}</td><td>{p.senderNumber}</td><td><b>{taka(p.amount)}</b></td>
         <td><Badge v={p.status} /></td>
         <td><input defaultValue={p.note} placeholder="Note" onChange={e => setNotes({ ...notes, [p.id]: e.target.value })}
@@ -118,7 +118,7 @@ export function PaymentsManager() {
     <div className="panel"><h3 style={{ marginTop: 0 }}>Cash on Delivery — Reconciliation</h3>
       <table className="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Order Status</th><th>Collected?</th></tr></thead>
       <tbody>{cod.map(o => <tr key={o.id}>
-        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#fc6e02', fontWeight: 800 }}>{o.orderNumber}</Link></td>
+        <td><Link href={`/admin/orders/${o.id}`} style={{ color: '#0f3c7d', fontWeight: 800 }}>{o.orderNumber}</Link></td>
         <td>{o.customerName}<br /><small>{o.customerPhone}</small></td><td><b>{taka(o.total)}</b></td>
         <td><Badge v={o.status} /></td><td><Badge v={o.paymentStatus} /></td></tr>)}</tbody></table></div></>);
 }
@@ -364,7 +364,7 @@ export function CustomersManager() {
       <tbody>{list.map(c => <tr key={c.id}><td><b>{c.name}</b></td><td>{c.phone}</td><td>{c.address}</td>
         <td>{c.orderCount}</td><td><b>{taka(c.totalSpent)}</b></td>
         <td>{c.orders.slice(0, 5).map(o => <span key={o.id} style={{ marginRight: 8 }}>
-          <Link href={`/admin/orders/${o.id}`} style={{ color: '#fc6e02', fontWeight: 700 }}>{o.orderNumber}</Link> ({o.status})</span>)}</td>
+          <Link href={`/admin/orders/${o.id}`} style={{ color: '#0f3c7d', fontWeight: 700 }}>{o.orderNumber}</Link> ({o.status})</span>)}</td>
       </tr>)}</tbody></table></div></>);
 }
 
