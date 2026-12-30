@@ -45,7 +45,7 @@ export default async function Home() {
         <ul>{cats.slice(0, 12).map(c => (<li key={c.id}>
           <Link href={`/category/${c.slug}`} prefetch={false}><Icon name={categoryIcon(c.slug)} size={18} /><span>{c.name}</span><Icon name="chevR" size={14} /></Link>
           <div className="fly">
-            <Link href={`/category/${c.slug}`} prefetch={false} className="fly-head">{c.name}<small>{c.count} products</small></Link>
+            <Link href={`/category/${c.slug}`} prefetch={false} className="fly-head">{c.name}<small>{c.count} {c.count === 1 ? 'product' : 'products'}</small></Link>
             {c.children.length > 0 && <div className="fly-subs">{c.children.map(s => <Link key={s.id} href={`/category/${c.slug}?sub=${s.slug}`} prefetch={false}>{s.name}<small>{s.count}</small></Link>)}</div>}
             <div className="fly-items">{inCat(c.slug).slice(0, 4).map(p => (<Link key={p.id} href={`/products/${p.slug}`} prefetch={false}>
               <img src={p.image} alt="" width="96" height="96" loading="lazy" /><span>{p.name}</span><b>{taka(p.price)}</b></Link>))}</div>
@@ -57,7 +57,7 @@ export default async function Home() {
         <div className="deals">
           <DealTile hot title="Hot Deals" note={`Up to ${maxOff}% OFF`} href="/products?offer=1" items={hotTile} />
           <DealTile title="Under ৳500" note={`${products.filter(p => p.price <= 500).length} products`} href="/products?max=500" items={budgetTile} />
-          {featured && <DealTile title={featured.name} note={`${featured.count} products`} href={`/category/${featured.slug}`} items={inCat(featured.slug).filter(p => !budgetTile.includes(p))} />}
+          {featured && <DealTile title={featured.name} note={`${featured.count} ${featured.count === 1 ? 'product' : 'products'}`} href={`/category/${featured.slug}`} items={inCat(featured.slug).filter(p => !budgetTile.includes(p))} />}
         </div>
       </div>
       <aside className="zone-side">
