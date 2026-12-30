@@ -1,109 +1,103 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from './icons';
-import { ProductCard, taka } from './store';
+import { ProductCard } from './store';
 
-// Native widths of HD banner variants in /images/hd (regenerated q90 WebP from
-// original JPG/PNG assets, mild sharpening, never upscaled beyond source).
-const HD_WIDTH = {
-  'banner-jawata-main-cover': 1024, 'banner-tumbler-collection': 1024,
-  'banner-tumbler-pink-giftbox': 901, 'banner-umbrella-blue': 1024,
-  'banner-kids-bunny-earmuff': 1024, 'banner-umbrella-purple': 935,
-  'banner-winter-earmuff-adult': 811, 'banner-backpack-kekemi': 800,
-  'banner-backpack-mint': 679, 'banner-kids-duck-bag': 872,
+// Native sizes of the banner files in /images/hd, plus a flat backdrop picked from each photo.
+// Files are never drawn above their own size: wide banners fill the frame, the rest sit beside their text.
+const HD = {
+  'banner-jawata-main-cover': [1024, 393, '#ffffff'], 'banner-tumbler-collection': [1024, 737, '#eadff0'],
+  'banner-tumbler-pink-giftbox': [901, 1024, '#f8e1ec'], 'banner-umbrella-blue': [1024, 1024, '#dceafc'],
+  'banner-kids-bunny-earmuff': [1024, 900, '#f0dcfb'], 'banner-umbrella-purple': [935, 1024, '#e6def8'],
+  'banner-winter-earmuff-adult': [811, 806, '#fae3e1'], 'banner-backpack-kekemi': [800, 712, '#e9e8e6'],
+  'banner-backpack-mint': [679, 679, '#dfe9dd'], 'banner-kids-duck-bag': [872, 1024, '#fbeec2'],
 };
-function heroSrc(image) {
-  const m = /^\/images\/(banner-[a-z0-9-]+)\.webp$/.exec(image || '');
-  if (!m || !HD_WIDTH[m[1]]) return { src: image };
-  const w = HD_WIDTH[m[1]];
-  return {
-    src: `/images/hd/${m[1]}-${w}w.webp`,
-    srcSet: `/images/hd/${m[1]}-640w.webp 640w, /images/hd/${m[1]}-${w}w.webp ${w}w`,
-    sizes: '(max-width: 768px) 100vw, 760px',
-  };
+function banner(image) {
+  const key = /^\/images\/(banner-[a-z0-9-]+)\.(?:webp|jpe?g|png)$/.exec(image || '')?.[1];
+  if (!HD[key]) return { src: image, bg: '#eef2f7' };
+  const [w, h, bg] = HD[key], wide = w / h > 2;
+  return { src: `/images/hd/${key}-${w}w.webp`, srcSet: `/images/hd/${key}-640w.webp 640w, /images/hd/${key}-${w}w.webp ${w}w`,
+    sizes: wide ? '(max-width: 767px) 100vw, 780px' : '(max-width: 767px) 50vw, 380px', bg, wide, w, h };
 }
+
 export function Hero({ slides }) {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [resumeAt, setResumeAt] = useState(0);
-  const go = (j) => { setI(((j % slides.length) + slides.length) % slides.length); setResumeAt(Date.now() + 8000); };
+  const n = slides.length;
+  const [i, setI] = useState(0); const [seen, setSeen] = useState(1); // slides 0..seen have been given their image
+  const [held, setHeld] = useState(false); const touch = useRef(null);
+  const go = (j) => setI((j + n) % n);
   useEffect(() => {
-    if (slides.length < 2 || paused) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const wait = Math.max(4000, resumeAt - Date.now());
-    const t = setTimeout(() => setI(v => (v + 1) % slides.length), wait);
+    if (n < 2 || held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(() => setI(v => (v + 1) % n), 4000);
     return () => clearTimeout(t);
-  }, [i, paused, resumeAt, slides.length]);
-  if (!slides.length) return null;
-  const s = slides[i];
+  }, [i, held, n]);
+  useEffect(() => { setSeen(s => Math.max(s, i + 1)); }, [i]);
+  if (!n) return null;
   return (<section className="hero" aria-roledescription="carousel" aria-label="Featured offers"
-    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-    onTouchStart={() => setPaused(true)} onTouchEnd={() => { setPaused(false); setResumeAt(Date.now() + 8000); }}
-    onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    {slides.map((x, j) => {
-      const img = heroSrc(x.image);
-      return (<div key={x.id} className={'hero-slide' + (j === i ? ' on' : '')} aria-hidden={j !== i}>
-        <img className="hero-bg" src={img.src} alt="" aria-hidden="true" loading={j === 0 ? 'eager' : 'lazy'} />
-        <img className="hero-img" src={img.src} srcSet={img.srcSet} sizes={img.sizes}
-          alt={x.title || 'Jawata Mart'} fetchPriority={j === 0 ? 'high' : 'auto'} loading={j === 0 ? 'eager' : 'lazy'} />
-      </div>);
+    onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
+    onTouchStart={(e) => { touch.current = e.touches[0].clientX; setHeld(true); }}
+    onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - touch.current; setHeld(false); if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); }}>
+    {slides.map((s, j) => {
+      const b = banner(s.image), on = j === i, show = j <= seen || (i === 0 && j === n - 1 && seen > 1) || on;
+      const img = show && <img src={b.src} srcSet={b.srcSet} sizes={b.sizes} width={b.w} height={b.h} alt={s.title || s.ctaText || 'Jawata Mart'}
+        fetchPriority={j === 0 ? 'high' : 'low'} decoding={j === 0 ? 'sync' : 'async'} />;
+      return (<Link key={s.id} href={s.link || '/products'} className={'slide' + (on ? ' on' : '') + (b.wide ? ' wide' : '')}
+        style={{ background: b.bg }} aria-hidden={!on} tabIndex={on ? 0 : -1}>
+        {!b.wide && <span className="slide-text"><b>{s.title || s.ctaText}</b>{s.subtitle && <span>{s.subtitle}</span>}<em>{s.title ? s.ctaText || 'Shop Now' : 'Shop Now'}<Icon name="chevR" size={15} /></em></span>}
+        <span className="slide-img">{img}</span>
+        {b.wide && s.ctaText && <em className="slide-cta">{s.ctaText}<Icon name="chevR" size={15} /></em>}
+      </Link>);
     })}
-    <button type="button" className="hero-arrow left" aria-label="Previous banner" onClick={() => go(i - 1)}>
-      <Icon name="chevL" size={20} /></button>
-    <button type="button" className="hero-arrow right" aria-label="Next banner" onClick={() => go(i + 1)}>
-      <Icon name="chevR" size={20} /></button>
-    <div className="hero-dots">{slides.map((x, j) => <button key={x.id} className={j === i ? 'on' : ''} aria-label={'Slide ' + (j + 1)} onClick={() => go(j)} />)}</div>
-    {(s.title || s.ctaText) && <div className={'hero-cap' + (s.title ? '' : ' only-cta')}>
-      <div>{s.title && <h2>{s.title}</h2>}{s.subtitle && <p>{s.subtitle}</p>}</div>
-      {s.ctaText && <Link className="btn" href={s.link || '/products'}>{s.ctaText} →</Link>}
-    </div>}
+    {n > 1 && <>
+      <button type="button" className="hero-arrow l" aria-label="Previous banner" onClick={() => go(i - 1)}><Icon name="chevL" size={20} /></button>
+      <button type="button" className="hero-arrow r" aria-label="Next banner" onClick={() => go(i + 1)}><Icon name="chevR" size={20} /></button>
+      <div className="hero-dots">{slides.map((s, j) => <button type="button" key={s.id} className={j === i ? 'on' : ''} aria-label={`Banner ${j + 1} of ${n}`} onClick={() => go(j)} />)}</div>
+    </>}
   </section>);
 }
-export function FlashSale() {
-  const [left, setLeft] = useState('');
+
+/** Time left until midnight in Bangladesh (UTC+6), whatever the visitor's own clock is set to. */
+export function Countdown() {
+  const [left, setLeft] = useState(null);
   useEffect(() => {
     const tick = () => {
-      const end = new Date(); end.setHours(23, 59, 59, 999);
-      const ms = end - Date.now(); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), sec = Math.floor(ms % 60000 / 1000);
-      setLeft(`${String(h).padStart(2, '0')} : ${String(m).padStart(2, '0')} : ${String(sec).padStart(2, '0')}`);
+      const s = 86400 - Math.floor((Date.now() / 1000 + 6 * 3600) % 86400);
+      setLeft([Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(v => String(v).padStart(2, '0')));
     };
     tick(); const t = setInterval(tick, 1000); return () => clearInterval(t);
   }, []);
-  return (<div className="flash"><span className="flash-title"><Icon name="flame" size={20} /> Flash Deals</span><span className="timer">Ends in {left}</span>
-    <Link href="/products?offer=1" style={{ color: '#fc6e02', fontWeight: 800 }}>VIEW ALL →</Link></div>);
+  const [h, m, s] = left || ['--', '--', '--'];
+  return <span className="timer" role="timer" aria-label="Time left today"><b>{h}</b>:<b>{m}</b>:<b>{s}</b></span>;
 }
+
+/** Horizontal row with desktop arrows; touch devices just swipe. */
+export function Rail({ children, className = '' }) {
+  const row = useRef(null);
+  const nudge = (d) => row.current.scrollBy({ left: d * row.current.clientWidth * 0.8, behavior: 'smooth' });
+  return (<div className="hrail">
+    <button type="button" className="hero-arrow l" aria-label="Scroll left" onClick={() => nudge(-1)}><Icon name="chevL" size={20} /></button>
+    <div className={'hrow ' + className} ref={row}>{children}</div>
+    <button type="button" className="hero-arrow r" aria-label="Scroll right" onClick={() => nudge(1)}><Icon name="chevR" size={20} /></button>
+  </div>);
+}
+
+const STEP = 18;
 export function HomeFilter({ products, categories }) {
-  const [cat, setCat] = useState('all'); const [sub, setSub] = useState(''); const [shown, setShown] = useState(18);
+  const [cat, setCat] = useState(''); const [sub, setSub] = useState(''); const [shown, setShown] = useState(STEP);
   const active = categories.find(c => c.slug === cat);
-  const list = useMemo(() => products.filter(p => {
-    if (p.stock <= 0) return false;
-    if (sub) return p.categoryLinks?.includes(sub);
-    if (cat !== 'all') return p.categoryLinks?.includes(cat);
-    return true;
-  }), [products, cat, sub]);
+  const list = useMemo(() => { const k = sub || cat; return k ? products.filter(p => p.links.includes(k)) : products; }, [products, cat, sub]);
+  const pick = (c, s = '') => { setCat(c); setSub(s); setShown(STEP); };
   return (<>
-    <div className="filterbar">
-      <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setSub(''); setShown(18); }}>All Products</button>
-      {categories.filter(c => c.count > 0).map(c => (
-        <button key={c.id} className={cat === c.slug ? 'on' : ''} onClick={() => { setCat(c.slug); setSub(''); setShown(18); }}>{c.name} ({c.count})</button>))}
+    <div className="chips" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed={!cat} onClick={() => pick('')}>All</button>
+      {categories.map(c => <button type="button" key={c.id} aria-pressed={cat === c.slug} onClick={() => pick(c.slug)}>{c.name}</button>)}
     </div>
-    {active && active.children.filter(s => s.count > 0).length > 0 && (
-      <div className="filterbar">
-        <button className={!sub ? 'on' : ''} onClick={() => setSub('')}>All {active.name}</button>
-        {active.children.filter(s => s.count > 0).map(s => (
-          <button key={s.id} className={sub === s.slug ? 'on' : ''} onClick={() => setSub(s.slug)}>{s.name} ({s.count})</button>))}
-      </div>)}
-    <p style={{ color: '#777', fontSize: 14 }}>Showing {Math.min(shown, list.length)} of {list.length} products</p>
-    <div className="grid grid6">{list.slice(0, shown).map(p => <ProductCard key={p.id} p={p} />)}</div>
-    {shown < list.length && <div style={{ textAlign: 'center', marginTop: 20 }}>
-      <button className="btn outline" onClick={() => setShown(s => s + 18)}>Load More Products</button></div>}
-    {list.length === 0 && <p style={{ textAlign: 'center', color: '#888', padding: 30 }}>No products in this category yet.</p>}
+    {active?.children.length > 0 && <div className="chips sub" role="group" aria-label="Filter by subcategory">
+      <button type="button" aria-pressed={!sub} onClick={() => pick(cat)}>All {active.name}</button>
+      {active.children.map(s => <button type="button" key={s.id} aria-pressed={sub === s.slug} onClick={() => pick(cat, s.slug)}>{s.name}</button>)}
+    </div>}
+    <div className="grid">{list.slice(0, shown).map(p => <ProductCard key={p.id} p={p} />)}</div>
+    {!list.length && <p className="none">These products are out of stock right now.</p>}
+    {shown < list.length && <div className="more"><button type="button" className="btn ghost big" onClick={() => setShown(s => s + STEP)}>Load More</button><small>Showing {shown} of {list.length} products</small></div>}
   </>);
-}
-export function TrustStrip() {
-  const items = [['shield', '100% Authentic', 'Premium quality verified products'], ['truck', 'Fast Home Delivery', 'Dhaka and nationwide delivery'],
-    ['cash', 'Cash on Delivery', 'Inspect parcel and pay upon arrival'], ['refresh', 'Easy Return Policy', 'Hassle-free 7-day replacement']];
-  return (<div className="trust">{items.map(([icon, h, s]) => (
-    <div key={h}><span className="trust-ic"><Icon name={icon} size={25} /></span><span><b>{h}</b><span>{s}</span></span></div>))}</div>);
 }

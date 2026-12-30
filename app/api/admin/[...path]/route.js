@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
 import { prisma } from '../../../../lib/db';
 import { requireAdmin } from '../../../../lib/auth';
@@ -300,4 +301,10 @@ async function handler(req, { params }) {
   }
   return json({ error: 'Not found' }, 404);
 }
-export const GET = handler, POST = handler, PUT = handler, PATCH = handler, DELETE = handler;
+// Any successful admin change drops the cached catalog so the storefront shows it on the next request.
+async function mutate(req, ctx) {
+  const res = await handler(req, ctx);
+  if (res.ok) revalidateTag('catalog');
+  return res;
+}
+export const GET = handler, POST = mutate, PUT = mutate, PATCH = mutate, DELETE = mutate;

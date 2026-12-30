@@ -4,7 +4,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + name + (extra ? ' — ' + extra : '')); ok ? pass++ : fail++; };
 const get = async (path, opts = {}) => { const r = await fetch(BASE + path, opts); return { r, text: await r.text() }; };
 
-for (const [path, needle] of [['/', 'Top Selling Products'], ['/products', 'All Products'],
+for (const [path, needle] of [['/', 'Popular Products'], ['/products', 'All Products'],
   ['/category/winter-items', 'Winter Items'], ['/group/ear-muff-collection', 'Ear Muff Collection'],
   ['/cart', 'Shopping Cart'], ['/checkout', 'Checkout'], ['/track-order', 'Track Your Order'],
   ['/about', 'About'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/contact', 'Contact Us'],

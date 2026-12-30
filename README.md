@@ -1,6 +1,6 @@
 # Jawata Mart — Full Rebuild (Phase 1)
 
-Next.js (App Router) + Prisma 7. Design: Ghorer Bazar-like layout/feeling,
+Next.js (App Router) + Prisma 7. Design: dense marketplace layout,
 Jawata's own navy `#0F3C7D`/`#0A2A52` + orange `#FC6E02` palette, plain
 real-shop styling, icon+text everywhere. Real products/banners/data only.
 
@@ -19,6 +19,19 @@ Note: this VM cannot reach binaries.prisma.sh, so locally Prisma CLI was run
 with `CHECKPOINT_DISABLE=1 PRISMA_SCHEMA_ENGINE_BINARY=/bin/true npx prisma generate`.
 On Vercel/cPanel the normal `prisma generate` works. The seed script creates
 SQLite tables directly, so local dev needs no schema-engine download.
+
+## Storefront notes
+- Styles: `app/globals.css` (storefront, tokens in `:root`) and
+  `app/admin/admin.css` (admin panel only).
+- Small photos: `npm run thumbs` writes compressed WebP copies to
+  `public/thumbs` and the list to `lib/thumbs.json`. Originals are untouched.
+  Run it and commit the result after adding photos to `public/uploads`; a photo
+  without a small copy still shows, at its original size.
+- Caching: storefront pages are cached on Vercel's CDN for 60 seconds
+  (`next.config.mjs`), so an admin change shows within a minute or two. Orders,
+  cart prices and stock checks always read the live database.
+- `lib/catalog.js` decides which settings reach the browser. Add a new setting
+  to `publicSettings` only if every visitor may see it.
 
 ## Data import / reconciliation
 `prisma/seed.mjs` reads `../import/jawatamart-existing-data.zip`

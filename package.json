@@ -8,7 +8,8 @@
     "start": "next start -p 3100",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "thumbs": "node scripts/make-thumbs.mjs"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
