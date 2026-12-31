@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '../lib/db';
 import { getSettings, getCategories, getProducts, getGroups } from '../lib/data';
-import { toCard, toNavCategories, thumb, discount, ownPhotosFirst } from '../lib/catalog';
+import { toCard, toNavCategories, thumb, discount } from '../lib/catalog';
 import { categoryIcon } from '../lib/category-icons';
 import { Hero, HomeFilter, Countdown, Rail } from '../components/home';
 import { ProductCard } from '../components/store';
@@ -22,7 +22,7 @@ const DealTile = ({ title, note, href, items, hot }) => (<Link href={href} class
 export default async function Home() {
   const [settings, allCats, products, groups, slides] = await Promise.all([getSettings(), getCategories(), getProducts({ take: 100 }), getGroups(), getSlides()]);
   const cats = toNavCategories(allCats);
-  const inStock = ownPhotosFirst(products.filter(p => p.stock > 0)).map(toCard);
+  const inStock = products.filter(p => p.stock > 0).map(toCard);
   const deals = inStock.filter(p => discount(p) > 0).sort((a, b) => discount(b) - discount(a)).slice(0, 14);
   const maxOff = deals.length ? discount(deals[0]) : 0;
   const under500 = inStock.filter(p => p.price <= 500);
@@ -33,7 +33,7 @@ export default async function Home() {
   const hotTile = mixed(deals).slice(0, 3), flashTile = mixed(deals.filter(p => !hotTile.includes(p))).slice(0, 2), budgetTile = mixed(under500).slice(0, 3);
   const popular = inStock.slice(0, 12);
   const more = [...inStock.slice(12), ...popular];
-  const rated = ownPhotosFirst(inStock.filter(p => p.reviewCount > 0 && p.rating >= 4.5).sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)).slice(0, 4);
+  const rated = inStock.filter(p => p.reviewCount > 0 && p.rating >= 4.5).sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 4);
   const combos = groups.filter(g => g.products.length > 0);
   const services = [['cash', 'Cash on Delivery'], ['truck', 'Home Delivery Nationwide'], ['refresh', '7-Day Replacement'], ['shield', '100% Authentic']];
 

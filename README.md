@@ -23,6 +23,9 @@ SQLite tables directly, so local dev needs no schema-engine download.
 ## Storefront notes
 - Styles: `app/globals.css` (storefront, tokens in `:root`) and
   `app/admin/admin.css` (admin panel only).
+- A product whose main photo is an Unsplash stock photo is hidden from the
+  store (`IN_STORE` in `lib/data.js`) and marked in Admin > Products. It comes
+  back by itself when its first photo is replaced with a real one.
 - Small photos: `npm run thumbs` writes compressed WebP copies to
   `public/thumbs` and the list to `lib/thumbs.json`. Originals are untouched.
   Run it and commit the result after adding photos to `public/uploads`; a photo

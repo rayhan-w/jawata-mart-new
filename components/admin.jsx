@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Icon from './icons';
 import { taka } from './store';
+import { isStockPhoto } from '../lib/util';
 const api = async (url, opts = {}) => {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
   const d = await r.json().catch(() => ({}));
@@ -247,7 +248,8 @@ export function ProductsManager() {
           onChange={e => setMergeSel(e.target.checked ? [...mergeSel, p.id] : mergeSel.filter(x => x !== p.id))} /></td>
         <td><span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <img src={parseArr(p.images)[0] || p.image || '/placeholder.svg'} alt="" style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 5 }} />
-          <span><b>{p.name}</b><br /><small>{p.sku} · /{p.slug}</small></span></span></td>
+          <span><b>{p.name}</b><br /><small>{p.sku} · /{p.slug}</small>
+            {isStockPhoto(p.image) && <><br /><small style={{ color: '#b91c1c', fontWeight: 700 }}>Hidden from store: needs a real photo</small></>}</span></span></td>
         <td>{p.category?.name || '—'}</td>
         <td><b style={{ color: '#fc6e02' }}>{taka(p.price)}</b>{p.regularPrice > p.price && <><br /><s>{taka(p.regularPrice)}</s></>}</td>
         <td><b style={{ color: p.stock > 0 ? '#166534' : '#b91c1c' }}>{p.stock}</b></td>

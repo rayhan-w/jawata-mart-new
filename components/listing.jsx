@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Icon from './icons';
 import { ProductCard, Empty } from './store';
 import { categoryIcon } from '../lib/category-icons';
-import { toCard, ownPhotosFirst } from '../lib/catalog';
+import { toCard } from '../lib/catalog';
 
 export const RANGES = [['', 'All prices'], ['500', 'Under ৳500'], ['1000', '৳500 – ৳1,000'], ['2000', '৳1,000 – ৳2,000'], ['5000', '৳2,000 – ৳5,000'], ['99999', 'Above ৳5,000']];
 const FLOOR = { 500: 0, 1000: 500, 2000: 1000, 5000: 2000, 99999: 5000 };
@@ -12,7 +12,7 @@ export const inRange = (max) => (p) => !FLOOR.hasOwnProperty(max) || (p.price <=
 /** Shop, category and search results: left filters, sort bar, dense grid. Filters are plain links, so they work before JS loads. */
 export function Listing({ title, crumbs, base, sp, products, categories, active, sub, intro }) {
   const max = FLOOR.hasOwnProperty(sp.max) ? sp.max : '';
-  const found = products.filter(inRange(max)), list = sp.sort ? found : ownPhotosFirst(found);
+  const list = products.filter(inRange(max));
   const href = (extra) => {
     const q = new URLSearchParams(Object.entries({ search: sp.search, offer: sp.offer, sub: sp.sub, sort: sp.sort, max: sp.max, ...extra }).filter(([, v]) => v));
     return base + (q.size ? '?' + q : '');

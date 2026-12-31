@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/db';
 import { getSettings } from '../../../lib/data';
-import { normPhone, isBdMobile } from '../../../lib/util';
+import { normPhone, isBdMobile, isStockPhoto } from '../../../lib/util';
 
 /** A problem the shopper can act on. Anything else is logged and shown as a plain "try again" message. */
 class OrderError extends Error {}
@@ -44,7 +44,8 @@ export async function POST(req) {
       for (const item of items) {
         const qty = Math.min(Math.max(1, parseInt(item.qty) || 1), 100);
         const product = await tx.product.findUnique({ where: { id: item.productId }, include: { variants: true } });
-        if (!product || !product.isActive) throw new OrderError('A product was not found');
+        if (!product) throw new OrderError('A product was not found');
+        if (!product.isActive || isStockPhoto(product.image)) throw new OrderError(`${product.name} is not available right now. Please remove it from your cart.`);
         const variant = item.variantId ? product.variants.find(v => v.id === item.variantId) : null;
         if (item.variantId && !variant) throw new OrderError('Variant not found: ' + product.name);
         const price = variant ? variant.price : product.price; // server-side price, never trust client
