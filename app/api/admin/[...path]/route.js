@@ -74,7 +74,10 @@ async function handler(req, { params }) {
       const order = await prisma.$transaction(async (tx) => {
         const cur = await tx.order.findUnique({ where: { id }, include: { items: true } });
         if (!cur) throw new Error('Not found');
-        if (status === 'CANCELLED' && cur.status !== 'CANCELLED') {
+        // Only the request that really changes the status returns the stock, however many times the button is clicked.
+        const cancelledNow = status === 'CANCELLED'
+          && (await tx.order.updateMany({ where: { id, status: { not: 'CANCELLED' } }, data: { status } })).count === 1;
+        if (cancelledNow) {
           for (const it of cur.items) {
             if (it.variantId) await tx.variant.updateMany({ where: { id: it.variantId }, data: { stock: { increment: it.quantity } } });
             else if (it.productId) await tx.product.updateMany({ where: { id: it.productId }, data: { stock: { increment: it.quantity } } });
